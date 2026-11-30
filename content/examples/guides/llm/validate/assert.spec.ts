@@ -167,19 +167,6 @@ test("streamed responses connect over a websocket through Pomerium", async ({ pa
   expect(result, "the websocket upgrade should succeed").toBe("open");
 });
 
-test("the routes set the caching headers the guide describes", async ({ page }) => {
-  await signIn(page, alice);
-  const app = await page.request.get(`${BASE}/`);
-  expect(app.headers()["cache-control"]).toBe("no-cache");
-
-  const html = await app.text();
-  const asset = html.match(/\/_app\/immutable\/[^"']+\.js/)?.[0];
-  expect(asset, "the app page should load a content-hashed asset").toBeTruthy();
-  const res = await page.request.get(`${BASE}${asset}`);
-  expect(res.ok()).toBeTruthy();
-  expect(res.headers()["cache-control"]).toBe("private, max-age=31536000, immutable");
-});
-
 test("Open WebUI sign-out also ends the Pomerium session", async ({ page }) => {
   await signIn(page, alice);
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
