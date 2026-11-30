@@ -31,16 +31,16 @@ import ProxyHeadersCompose from '!!raw-loader!/content/examples/guides/llm-proxy
 
 Pomerium can sign users in to [Open WebUI](https://github.com/open-webui/open-webui), a self-hosted web interface for large language models (LLMs), so they never see a separate Open WebUI login.
 
-There are two ways to secure Open WebUI with Pomerium: the OIDC bridge and proxy headers. The table below compares them, and each one has its own tab with the full setup.
+There are two ways to secure Open WebUI with Pomerium: the OIDC bridge and proxy headers.
 
 |  | OIDC bridge | Proxy headers |
 | :-- | :-- | :-- |
 | Open WebUI login | Its [OpenID Connect (OIDC) login](https://docs.openwebui.com/features/authentication-access/auth/sso), with Pomerium as the OIDC provider | [Trusted-header SSO](https://docs.openwebui.com/features/authentication-access/auth/sso) from the `X-Pomerium-Claim-Email` header |
 | What Open WebUI trusts | Tokens from Pomerium's OIDC endpoints, using Proof Key for Code Exchange (PKCE) instead of a client secret | The email header, from any peer that can reach Open WebUI |
-| Route settings | `oidc_bridge`, `allow_websockets`, `set_response_headers` | `pass_identity_headers`, `allow_websockets`, plus global `jwt_claims_headers` |
+| Route settings | `oidc_bridge`, `allow_websockets` | `pass_identity_headers`, `allow_websockets`, plus global `jwt_claims_headers` |
 | Authenticate service URL | Must be a domain you control | The default hosted URL works |
 
-Use **OIDC bridge** if you control an authenticate service domain and want Open WebUI to verify tokens with Pomerium rather than trusting headers on the network; use **Proxy headers** if you want to stay on Pomerium's hosted authenticate URL and can strictly isolate Open WebUI on a private network.
+Use the **OIDC bridge** when you can. Open WebUI verifies tokens from Pomerium instead of trusting headers on the network. If you don't control your authenticate service domain, **Proxy headers** are a good fallback, as long as only Pomerium can reach Open WebUI.
 
 Both setups skip Open WebUI's own login screen, and Open WebUI creates each user's account the first time they sign in. Signing out of Open WebUI also signs you out of Pomerium. The model backend (Ollama, a remote API, or anything else Open WebUI supports) doesn't change the setup. This guide was tested with Open WebUI 0.13.3.
 
@@ -48,7 +48,7 @@ Both setups skip Open WebUI's own login screen, and Open WebUI creates each user
 
 - You've completed the [Quickstart](/docs/get-started/quickstart), and Pomerium is running
 - [Docker](https://docs.docker.com/install/) and [Docker Compose](https://docs.docker.com/compose/install/)
-- A domain for the Open WebUI route (this guide uses `llm.yourdomain.com`)
+- A domain you control for the route, for example llm.yourdomain.com.
 - For the OIDC bridge only: an authenticate service URL on a domain you control (this guide uses `authenticate.yourdomain.com`)
 
 :::tip Prefer to self-host the identity provider?
@@ -80,20 +80,21 @@ sequenceDiagram
 
 ## Configure Pomerium {#oidc-bridge-configure-pomerium}
 
-Open WebUI needs two routes on the same domain: one for its static assets and one for everything else. The caution after the tabs explains why.
-
 <Tabs queryString="type">
 <TabItem value="zero" label="Pomerium Zero" default>
 
 1. On the **Identity Provider** page of the [Zero Console](https://console.pomerium.app), set **Authenticate Service URL** to a domain you control, such as `https://authenticate.yourdomain.com`. Leave **Hosted Authenticate** selected.
-1. Create the static assets route. Set **From** to `https://llm.<your-starter-domain>`, **To** to `http://open-webui:8080`, and the policy to the users who should reach Open WebUI.
-1. On the **Path Matching** tab, choose **Prefix** and enter `/_app/immutable/`.
-1. On the **Headers** tab, under **Set Response Headers**, add `Cache-Control` with the value `private, max-age=31536000, immutable`, then save.
-1. Create the Open WebUI route with the same **From**, **To**, and policy.
-1. On the **Advanced** tab, under **OIDC Bridge**, turn on **Enabled**. Leave **OIDC Bridge Client Secret** empty. Open WebUI uses PKCE, which proves the token request comes from the same client that started the login, so it doesn't need a secret.
+1. Create a route. Set **From** to `https://llm.<your-starter-domain>`, **To** to `http://open-webui:8080`, and the policy to the users who should reach Open WebUI.
+
+   ![Zero Console route General tab with From, To, and Policy set for the LLM route](./img/llm/llm-route.png)
+
 1. On the **Timeouts** tab, turn on **Allow Websockets**, so Open WebUI can stream responses.
-1. On the **Headers** tab, under **Set Response Headers**, add `Cache-Control` with the value `no-cache`, then save.
-1. Order the static assets route above the Open WebUI route.
+
+   ![Zero Console route Timeouts tab with Allow Websockets enabled](./img/llm/llm-timeouts.png)
+
+1. On the **Advanced** tab, enable **OIDC Bridge**. Leave **OIDC Bridge Client Secret** empty. Open WebUI uses PKCE, which proves the token request comes from the same client that started the login, so it doesn't need a secret. Then save the route.
+
+   ![Zero Console route Advanced tab with OIDC Bridge enabled and the client secret left empty](./img/llm/llm-oidc-bridge.png)
 
 The route's **From** URL also serves as the OIDC client ID. Wherever this guide shows `https://llm.yourdomain.com`, use your **From** URL instead. That includes the `WEBUI_URL`, `OAUTH_CLIENT_ID`, `OPENID_REDIRECT_URI`, and `OPENID_END_SESSION_ENDPOINT` settings.
 
@@ -110,12 +111,6 @@ Replace the example domains and `you@example.com` with your own values. Generate
 
 </TabItem>
 </Tabs>
-
-:::caution Keep both routes, in this order
-
-Open WebUI doesn't send a `Cache-Control` header, so browsers keep reusing the cached app page after the Pomerium session ends. The page's requests to Open WebUI's API then get redirected to sign-in, the browser blocks those redirects, and Open WebUI reloads in a loop. The `no-cache` header makes the browser check with Pomerium before it reuses the page, and the long-lived header on `/_app/immutable/` keeps Open WebUI's versioned files cached. Keep the `/_app/immutable/` route first, because Pomerium uses the first route that matches.
-
-:::
 
 ## Configure and run Open WebUI {#oidc-bridge-run-the-stack}
 
@@ -199,7 +194,6 @@ After that, every sign-in is automatic. Later users wait on an activation screen
 | Open WebUI shows a password form or a **Continue with Pomerium** button | Set `ENABLE_LOGIN_FORM=false` and `OAUTH_AUTO_REDIRECT=true`. If the form persists, turn it off under **Admin Panel** > **Settings** > **Authentication**. |
 | The first sign-in shows Open WebUI's welcome screen | Expected on a new install. Select **Get started**, then **Continue with Pomerium**. |
 | New users see a "waiting for activation" screen | Approve them in the **Admin Panel**, or set `DEFAULT_USER_ROLE=user`. |
-| After sign-out, the page reloads in a loop with CORS errors for `/api/config`, `loader.js`, or `manifest.json` | Add the `Cache-Control` response headers from `config.yaml`, then clear the site's cached data once. |
 | Sign-out signs you straight back in, or shows a Pomerium sign-out confirmation page | Set `OPENID_END_SESSION_ENDPOINT` to `https://llm.yourdomain.com/.pomerium/sign_out`. |
 | Sign-out stops at your identity provider with `Invalid redirect uri` | Register `https://authenticate.yourdomain.com/.pomerium/signed_out` as a post-logout redirect URI on your identity provider's client. |
 | Users have the default avatar | Make sure your identity provider sends a `picture` claim, then see the `OAUTH_UPDATE_PICTURE_ON_LOGIN` comment in the Compose file. |
