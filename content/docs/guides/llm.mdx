@@ -157,7 +157,7 @@ Start the stack:
 docker compose up -d
 ```
 
-The first start runs a database migration, so Open WebUI can take a minute or two to become ready. If you change `config.yaml` later, run `docker compose restart pomerium` to apply it. If you change the Compose file, run `docker compose up -d`.
+The first start runs a database migration, so Open WebUI can take a minute or two to become ready. If you change the Compose file, run `docker compose up -d`. Open WebUI saves `WEBUI_URL` and `ENABLE_LOGIN_FORM` to its database on first start and ignores later changes to them in the Compose file, so change them in the Admin Panel instead.
 
 Pomerium sends every claim as a string, so a `groups` claim arrives as one comma-separated value, such as `"engineering,admins"`, rather than a list. Check Open WebUI's [SSO docs](https://docs.openwebui.com/features/authentication-access/auth/sso) before you rely on group mapping.
 
