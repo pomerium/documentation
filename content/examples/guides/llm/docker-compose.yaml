@@ -2,7 +2,8 @@ services:
   pomerium:
     image: pomerium/pomerium:main@sha256:f2a19df2f3028efd4bf55d60af074f6a24d13b7c2dc2c31349792b3ddb34f06a
     volumes:
-      - ./config.yaml:/pomerium/config.yaml:ro
+      # Mount the folder, not the file, so edits that replace config.yaml are picked up.
+      - ./pomerium:/pomerium:ro
       - pomerium-cache:/data
     ports:
       - 443:443

@@ -101,9 +101,9 @@ The route's **From** URL also serves as the OIDC client ID. Wherever this guide 
 </TabItem>
 <TabItem value="core" label="Pomerium Core">
 
-Create a `config.yaml` file with the following contents. The comments in the file explain what each setting does.
+Create a `pomerium` folder next to your Compose file, and in it a `config.yaml` file with the following contents. The comments in the file explain what each setting does.
 
-<CodeBlock language="yaml" title="config.yaml">
+<CodeBlock language="yaml" title="pomerium/config.yaml">
   {Config}
 </CodeBlock>
 
@@ -147,6 +147,8 @@ The following Compose file runs Pomerium Core and Open WebUI together.
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+Pomerium reloads `pomerium/config.yaml` when it changes, so you don't need to restart it. The Compose file mounts the `pomerium` folder rather than the file, so this also works when your editor replaces the file on save.
 
 </TabItem>
 </Tabs>
@@ -263,9 +265,9 @@ Wherever this guide shows `https://llm.yourdomain.com`, use your route's **From*
 </TabItem>
 <TabItem value="core" label="Pomerium Core">
 
-Create a `config.yaml` file with the following contents. The comments in the file explain what each setting does.
+Create a `pomerium` folder next to your Compose file, and in it a `config.yaml` file with the following contents. The comments in the file explain what each setting does.
 
-<CodeBlock language="yaml" title="config.yaml">
+<CodeBlock language="yaml" title="pomerium/config.yaml">
   {ProxyHeadersConfig}
 </CodeBlock>
 
@@ -308,6 +310,8 @@ The following Compose file runs Pomerium Core and Open WebUI together.
   {ProxyHeadersCompose}
 </CodeBlock>
 
+Pomerium reloads `pomerium/config.yaml` when it changes, so you don't need to restart it. The Compose file mounts the `pomerium` folder rather than the file, so this also works when your editor replaces the file on save.
+
 </TabItem>
 </Tabs>
 
@@ -317,7 +321,7 @@ Start the stack:
 docker compose up -d
 ```
 
-The first start runs a database migration, so Open WebUI can take a minute or two to become ready. If you change `config.yaml` later, run `docker compose restart pomerium` to apply it. If you change the Compose file, run `docker compose up -d`.
+The first start runs a database migration, so Open WebUI can take a minute or two to become ready. If you change the Compose file, run `docker compose up -d`. Open WebUI saves `WEBUI_URL` to its database on first start and ignores later changes to it in the Compose file, so change it in the Admin Panel instead.
 
 ## Make yourself the administrator {#proxy-headers-make-yourself-the-administrator}
 
