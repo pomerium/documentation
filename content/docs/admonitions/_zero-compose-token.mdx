@@ -1,0 +1,20 @@
+For Pomerium Zero, the `pomerium` service gets its configuration from the Zero Console instead of a local `config.yaml`. In the `pomerium` service, remove the `./config.yaml` volume mount and add your cluster token:
+
+```yaml title="docker-compose.yaml"
+services:
+  pomerium:
+    # Keep the image, ports, networks, and restart policy from the Compose file.
+    environment:
+      POMERIUM_ZERO_TOKEN: ${POMERIUM_ZERO_TOKEN}
+      XDG_CACHE_HOME: /var/cache
+    volumes:
+      - pomerium-cache:/var/cache
+```
+
+Create a `.env` file next to `docker-compose.yaml` that holds your cluster token. Docker Compose reads it automatically and substitutes the value for `${POMERIUM_ZERO_TOKEN}`:
+
+```ini title=".env"
+POMERIUM_ZERO_TOKEN=<CLUSTER_TOKEN>
+```
+
+Replace `<CLUSTER_TOKEN>` with the cluster token from the Zero Console. Treat the token like a password and keep `.env` out of version control.
