@@ -13,6 +13,7 @@ import Tabs from '@theme/Tabs';
 
 import Config from '!!raw-loader!/content/examples/guides/hedgedoc/config.yaml';
 import Compose from '!!raw-loader!/content/examples/guides/hedgedoc/docker-compose.yaml';
+import ZeroComposeToken from '@site/content/docs/admonitions/_zero-compose-token.mdx';
 
 # Secure HedgeDoc with Pomerium
 
@@ -76,11 +77,24 @@ HedgeDoc stores its notes in PostgreSQL, so the Compose file below also runs a `
 
 ## Run the stack
 
-The Compose file runs Pomerium Core, HedgeDoc, and its PostgreSQL database together. For Zero, drop the `pomerium` service and use the `compose.yaml` from the Quickstart with your `POMERIUM_ZERO_TOKEN`, keeping the `hedgedoc` and `database` services below. Either way, the Pomerium container and the `hedgedoc` container must share a Docker network so that `to: http://hedgedoc:3000` resolves.
+The Compose file runs Pomerium, HedgeDoc, and its PostgreSQL database together. The Pomerium container and the `hedgedoc` container must share a Docker network so that `to: http://hedgedoc:3000` resolves.
 
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+<Tabs queryString="type">
+<TabItem value="zero" label="Pomerium Zero" default>
+
+<ZeroComposeToken />
+
+</TabItem>
+<TabItem value="core" label="Pomerium Core">
+
+Place the `config.yaml` from the previous step next to this `docker-compose.yaml`.
+
+</TabItem>
+</Tabs>
 
 Start it:
 

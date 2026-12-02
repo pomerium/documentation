@@ -22,6 +22,7 @@ import Tabs from '@theme/Tabs';
 
 import Config from '!!raw-loader!/content/examples/guides/jellyfin/config.yaml';
 import Compose from '!!raw-loader!/content/examples/guides/jellyfin/docker-compose.yaml';
+import ZeroComposeToken from '@site/content/docs/admonitions/_zero-compose-token.mdx';
 
 # Secure Jellyfin with Pomerium
 
@@ -89,11 +90,24 @@ Two settings in the Compose file keep Jellyfin's URLs correct behind the proxy:
 - `JELLYFIN_PublishedServerUrl: https://jellyfin.yourdomain.com` — Jellyfin builds absolute URLs (the web client, casting, Digital Living Network Alliance (DLNA) discovery) from this value, so it must match the **From** URL chosen above.
 - Leave the network base URL empty. This guide serves Jellyfin at the root of the **From** URL, so there is no base-path prefix to set.
 
-The Compose file runs Pomerium Core and Jellyfin together. For Zero, drop the `pomerium` service and use the `compose.yaml` from the [Quickstart](/docs/get-started/quickstart) with your `POMERIUM_ZERO_TOKEN`, keeping the `jellyfin` service; put `jellyfin` on the same Docker network as the Quickstart's `pomerium` service (the Quickstart names it `main`) so Pomerium can resolve `jellyfin` by name.
+The Compose file runs Pomerium and Jellyfin together.
 
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+<Tabs queryString="type">
+<TabItem value="zero" label="Pomerium Zero" default>
+
+<ZeroComposeToken />
+
+</TabItem>
+<TabItem value="core" label="Pomerium Core">
+
+Place the `config.yaml` from the previous step next to this `docker-compose.yaml`.
+
+</TabItem>
+</Tabs>
 
 ## Run the stack
 
