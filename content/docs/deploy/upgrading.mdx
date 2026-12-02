@@ -356,6 +356,22 @@ In case of trouble during the upgrade process, follow these steps to **roll back
 1. Downgrade Pomerium Core to the previous version.
 1. Start the previous version of Pomerium Enterprise.
 
+### v0.34.0
+
+#### Enterprise Console included in the Pomerium images
+
+The Enterprise Console binary is now included in the public `pomerium/pomerium` and `pomerium/ingress-controller` container images at `/bin/pomerium-console`.
+
+To run the Enterprise Console, override the container command to `/bin/pomerium-console`. For example, in Kubernetes:
+
+```yaml
+containers:
+  - name: pomerium-console
+    image: pomerium/pomerium:v0.34.0
+    command: ['/bin/pomerium-console']
+    args: ['serve']
+```
+
 ### v0.32.0
 
 #### Upgrade Enterprise Console before Core

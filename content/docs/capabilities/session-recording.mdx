@@ -44,135 +44,9 @@ The session recording capability is _not_ present in Pomerium binary distributio
 
 ### 1. Obtain the session recording extension
 
-All enterprise extensions included in `pomerium/pomerium` and `pomerium/ingress-controller` images.
+All enterprise extensions are included in the `pomerium/pomerium` and `pomerium/ingress-controller` container images, so no additional image or registry credentials are required.
 
-The extensions are available in the `/extensions` directory. The session recording extension is mounted at `/extensions/session_recording_extension.so`
-
-<hr />
-
-The session recording extension is also distributed as a separate container image:
-
-`docker.cloudsmith.io/pomerium/enterprise/session-recording-extension`
-
-For official release versions of Pomerium, extension images will be tagged with that version (in the form `vX.Y.Z`). If you are using an unreleased version of Pomerium, or building it yourself, see below for instructions on finding the correct extension version.
-
-<details>
-<summary>
-Finding extension image tags
-</summary>
-The extension image tag must match the _Envoy version_ for the version of Pomerium
-Core you are using. There are several ways to find this version:
-
-1. It is logged immediately upon startup:
-
-   ```json
-   {"level":"info","envoy-version":"20260519214603-7724aff26b06","version":"v0.32.5-rc.1.0.20260521140818-2483887bbf28-2026-05-22T18:07:36Z","time":"2026-05-22T20:05:30Z","message":"cmd/pomerium"}
-                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ```
-
-2. It will be displayed when running `pomerium --version`:
-
-   ```
-   pomerium: v0.32.5-rc.1-99-g2483887bb+2483887bb
-   envoy: 20260519214603-7724aff26b06
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   ```
-
-3. It can be found in the Pomerium `go.mod` in the version string of `github.com/pomerium/envoy-custom` (only the part highlighted below)
-
-   ```
-   require (
-     ...
-     github.com/pomerium/envoy-custom vX.X.X-XXX.X.20260519214603-7724aff26b06
-                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-     ...
-   )
-   ```
-
-</details>
-
-This image contains a single file, `/session_recording_extension.so`. See below for how to modify existing deployments to make this file available to Pomerium:
-
-<Tabs>
-<TabItem value="Kubernetes" label="Kubernetes">
-
-For existing deployments:
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-spec:
-  template:
-    spec:
-      containers:
-        - name: pomerium
-          image: pomerium/ingress-controller:vX.Y.Z
-      imagePullSecrets:
-        # This should be the same image pull secret used for enterprise console
-        - name: pomerium-enterprise-docker
-  // ...
-```
-
-Alternatively, it is possible to use [image volumes](https://kubernetes.io/docs/tasks/configure-pod-container/image-volumes/) to mount the extension into the Pomerium Core container.
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-spec:
-  template:
-    spec:
-      containers:
-        - name: pomerium
-          image: pomerium/ingress-controller:vX.Y.Z
-          volumeMounts:
-            - name: session-recording-extension
-              mountPath: /extensions/
-              readOnly: true
-      volumes:
-        - name: session-recording-extension
-          image:
-            reference: docker.cloudsmith.io/pomerium/enterprise/session-recording-extension:vX.Y.Z
-      imagePullSecrets:
-        # This should be the same image pull secret used for enterprise console
-        - name: pomerium-enterprise-docker
-```
-
-</TabItem>
-<TabItem value="DockerCompose" label="Docker Compose">
-
-```yaml
-services:
-  pomerium:
-    image: pomerium/pomerium:vX.Y.Z
-    # Use docker login to cloudsmith.io
-```
-
-For Docker Compose deployments, you can mount the extension image directly into the container with an [image volume](https://docs.docker.com/reference/compose-file/services/#volumes):
-
-```yaml
-services:
-  pomerium:
-    image: pomerium/pomerium:vX.Y.Z
-    # use docker login to cloudsmith.io
-    volumes:
-      - type: image
-        source: docker.cloudsmith.io/pomerium/enterprise/session-recording-extension:vX.Y.Z
-        target: /extensions/
-        read_only: true
-```
-
-</TabItem>
-<TabItem value="Manual" label="Manual">
-
-To manually extract the extension (`session_recording_extension.so`) from the container image:
-
-```bash
-$ ID=$(docker create docker.cloudsmith.io/pomerium/enterprise/session-recording-extension:vX.Y.Z) && \
-    docker export $ID | tar -xf - session_recording_extension.so && docker rm $ID
-```
-
-</TabItem>
-</Tabs>
+The extensions are available in the `/extensions` directory. The session recording extension is located at `/extensions/session_recording_extension.so`.
 
 :::note
 
@@ -184,7 +58,7 @@ These extensions are loaded into Envoy, not the Pomerium control plane. If you b
 
 Once the extension is accessible on the filesystem, Pomerium must be configured to load the extension by file path.
 
-If using the enterprise images or using the example mounts from the previous section, the absolute path to the session recording extension will be <br /> `/extensions/session_recording_extension.so`.
+The absolute path to the session recording extension will be <br /> `/extensions/session_recording_extension.so`.
 
 <Tabs>
 <TabItem value="EnterpriseConsole" label="Enterprise Console">
