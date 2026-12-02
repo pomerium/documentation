@@ -1,0 +1,259 @@
+---
+title: SSH Two-Person Approval / Session Mirroring
+description: Learn how to set up SSH two-person approval and session mirroring in Pomerium Enterprise.
+lang: en-US
+sidebar_label: 'Two-Person Approval'
+keywords:
+  [
+    pomerium,
+    ssh,
+    recording,
+    mirror,
+    mirroring,
+    two person,
+    four eyes,
+    two man,
+    watch,
+    audit,
+  ]
+sidebar_class_name: enterprise
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+:::enterprise
+
+This article describes a use case available to [Pomerium Enterprise](/docs/deploy/enterprise/install) customers.
+
+:::
+
+## Overview
+
+Pomerium supports the concept of two-person approval for SSH access, in which an extra manual approval step can be added to the authentication flow for select routes.
+
+In addition, approvers can watch the terminal session in real-time from their browser with controls to pause or terminate the session at any time.
+
+:::note
+
+This guide assumes you have already configured [Native SSH Access](/docs/capabilities/native-ssh-access).
+
+:::
+
+:::danger
+
+Recording SSH sessions carries inherent risk. Anything the user sees in their terminal is recorded as-is without modification or redaction. This can include sensitive information such as private keys, passwords, logs, etc.
+
+:::
+
+## Setup
+
+### 1. Obtain the Session Mirroring Extension
+
+Using the session mirroring features requires loading the session mirroring extension. This is configured in a similar way to the [Session Recording](/docs/capabilities/session-recording#1-obtain-the-session-recording-extension) extension, and both extensions may be used at the same time. The session recording extension is not required to use session mirroring features.
+
+All enterprise extensions are available in the official Pomerium Community Edition image `docker.io/pomerium/pomerium`, or in the enterprise image `docker.cloudsmith.io/pomerium/pomerium-enterprise/pomerium-enterprise` which is a drop-in replacement for the `pomerium/pomerium` image.
+
+Similarly, enterprise extensions are available as part of the image `docker.cloudsmith.io/pomerium/pomerium-enterprise/ingress-controller-enterprise`. This is a drop-in replacement for `pomerium/ingress-controller` images.
+
+Extensions are available in the `/extensions` directory. The session mirroring extension is located at `/extensions/session_mirroring_extension.so`
+
+<hr />
+
+The session mirroring extension is also distributed as a separate container image:
+
+`docker.cloudsmith.io/pomerium/enterprise/session-mirroring-extension`
+
+Details on using these images can be found on the session recording page linked above.
+
+### 2. (Optional) Configuration
+
+The following configuration options are available:
+
+<Tabs>
+<TabItem default value="ConfigYaml" label="Config File">
+
+| **Config file key** | **Type** | **Default** |
+| :-- | :-- | :-- |
+| `ssh_two_person_approval_request_timeout` | [`Duration`](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration) | `5m` |
+
+Example:
+
+```yaml title="config.yaml"
+ssh_two_person_approval_request_timeout: '10m'
+```
+
+</TabItem>
+<TabItem value="EnterpriseConsole" label="Enterprise Console">
+
+- SSH Access Request Timeout (default 5 minutes)
+
+  ![Enterprise Console settings](./img/session-mirroring/console-settings.png)
+
+</TabItem>
+<TabItem value="Terraform" label="Terraform">
+
+```hcl
+resource "pomerium_settings" "your_settings" {
+  namespace_id = var.namespace_id
+
+  ssh_two_person_approval_request_timeout = "10m" # default: 5m
+}
+```
+
+</TabItem>
+
+<TabItem value="IngressController" label="Ingress Controller">
+
+On the `ingress.pomerium.io/v1` CR:
+
+```yaml
+apiVersion: ingress.pomerium.io/v1
+kind: Pomerium
+metadata:
+  name: global
+spec:
+  # ...
+  ssh:
+    twoPersonApprovalRequestTimeout: '10m' # default: 5m
+```
+
+</TabItem>
+</Tabs>
+
+## Adding Two-Person Approval to a Policy
+
+Two-person approval is controlled by the `ssh_access_request_approved` criterion. It can be used in any SSH policy as follows:
+
+```yaml
+allow:
+  and:
+    - email: user@company.com # example
+    - ssh_access_request_approved: {} # enables two-person approval
+```
+
+Or alternatively, as a deny rule:
+
+```yaml
+allow:
+  and:
+    - email: user@company.com # example
+deny:
+  not: # <- must use 'not' or 'nor' here
+    - ssh_access_request_approved: {}
+```
+
+When used in this way, the `ssh_access_request_approved` criterion adds an extra manual approval step at the end of the authentication flow. This step will be required on every connection to the route.
+
+The access request will only occur once all other criteria are satisfied and the client would otherwise be allowed access to the route. If any other criteria fail in addition to the access request requirement, the client will be denied access and no access request will be created.
+
+## Access Requests
+
+Authorized SSH clients will see a "Waiting for approval" notice in their terminal when the access request is created. At the same time, the request will appear in the Access Requests table for admin users in the Enterprise Console.
+
+![Pending access requests table](./img/session-mirroring/pending-access-requests.png)
+
+An admin user may allow or deny the request using the controls in the table. Each request is only valid for a certain amount of time. The table entries display a timer indicating how long each request has left before it expires.
+
+:::important
+
+Admin users may not approve their own access requests. If an admin user creates an access request, a different admin user must approve it.
+
+:::
+
+:::note
+
+If the "Live" indicator is present, the table will be updated in real-time as requests are created. If your browser loses connection to the server, it will instead display "Disconnected" and you may need to refresh the page to reconnect.
+
+:::
+
+## Session Mirroring
+
+If the Session Mirroring extension is loaded, the approver may choose to watch an approved session in real-time. When approving a request using the "Watch" button, the approver will be redirected to a new page in which they can view the live session.
+
+### Advanced Watch Options
+
+Advanced watch options can be controlled by clicking the '...' button next to Watch:
+
+![Advanced watch options menu](./img/session-mirroring/advanced-watch-options.png)
+
+- Auto-resume on viewer connect
+
+  The user's session is always paused until the viewer is connected for the first time. If this setting is enabled, the user's session will be unpaused automatically after the viewer is connected. Otherwise, it must be unpaused manually.
+
+- On Viewer Disconnect
+
+  Controls what happens to the session if the viewer is closed or loses connection:
+
+  - No Action: the session will continue as normal.
+  - Stop Session: the session will be immediately stopped.
+  - Pause Session: the session will be paused. On reconnect, the session will be resumed automatically if auto-resume is enabled, otherwise it must be resumed manually.
+
+- Session Recording Mode
+
+  Controls whether session recording is enabled:
+
+  - Route Default: uses the route's session recording mode.
+  - Force On: always enables session recording, even if it is disabled by default for the route.
+  - Force Off: always disables session recording, even if it is enabled by default for the route.
+
+## Using the Session Viewer
+
+The session viewer page displays a read-only mirror of the client's terminal, along with a variety of connection metadata, and controls for stopping and pausing the connection.
+
+### Terminal Display
+
+![A terminal display in the browser](./img/session-mirroring/session-viewer.png)
+
+### Using the Minimap
+
+The terminal display automatically resizes to match the actual dimensions of the client's terminal (this is important for accurate rendering of output from applications that make use of the terminal's size). In many cases, the client might have their terminal sized such that it cannot fit in the viewer's browser.
+
+If the terminal is resized to be larger than the browser can show, a minimap will appear in the bottom-right corner of the screen. It shows the visible area in relation to the full terminal display. The rectangle indicating the visible area can be dragged to pan the viewport around. Any terminal updates off-screen will be visible on the minimap even if they are not visible in the viewport.
+
+<details>
+  <summary>Screenshots</summary>
+
+Terminal wider than viewport
+
+![Minimap highlighting the visible area of the terminal, which only fits partially in the browser window](./img/session-mirroring/minimap-horizontal.png)
+
+<hr />
+
+Terminal both wider and taller than viewport
+
+![Minimap highlighting the visible area of the terminal, which only fits partially in the browser window](./img/session-mirroring/minimap-horizontal-vertical.png)
+
+</details>
+
+### Pausing the connection
+
+The Pause button will temporarily stop processing of incoming data from both the downstream client and upstream server, until it is again resumed manually.
+
+### Stopping the connection
+
+The Stop button will immediately cause the downstream client's session to be closed.
+
+### Terminal Options
+
+Clicking the gear button next to the Pause and Stop buttons opens a display settings menu. Currently this menu contains the ability to adjust the terminal font size.
+
+## Mirroring Non-interactive Requests
+
+When approving a session with the "Watch" button, by default the connection will be automatically paused until the viewer connects for the first time, then it will be automatically resumed. This duration is typically not very long, but if the approver encounters a network issue before they are redirected to the viewer page for example, the downstream connection will remain paused until the approver is ready.
+
+As a special case, if the client's session is not an interactive shell but instead a single command to run, the downstream connection will <i>not</i> automatically be resumed when the viewer connects. The command will be displayed for the approver to review, then they must manually resume the connection to allow the command to run on the upstream server, or stop the connection to prevent the command from running.
+
+![Paused session displaying the pending command that was requested, rm -rf /](./img/session-mirroring/crisis-averted.png)
+
+## Limitations (as of v0.35.0)
+
+The following known limitations exist in Pomerium v0.35.0. If you need features described below, please reach out to us!
+
+1. Any user with Admin permissions to the namespace/cluster in which a request was made can approve that request, except that <b>no user may approve their own requests.</b> You cannot currently restrict which (admin) users are allowed to approve requests, or allow non-admin users to approve requests.
+
+2. If using enterprise clusters, mirroring is currently only supported for requests on the global cluster. You will still be able to approve/deny requests without mirroring in these cases. (Note that this is not the same as running multiple instances of the console for HA purposes, which <i>is</i> supported for this feature).
+
+3. Modifying advanced watch options will not persist those modifications for future sessions. They must be adjusted from the defaults each time.
+
+4. Mirroring for other SSH subsystem protocols such as SFTP is not disallowed, but the traffic may not be human-readable in the viewer.
