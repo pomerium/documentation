@@ -116,17 +116,19 @@ routes:
 
   - from: https://wiki.localhost.pomerium.io
     to: http://localhost:9090
+    allow_any_authenticated_user: true
     oidc_bridge:
       # Explicitly opt this route out
       enabled: false
 
   - from: https://secure.localhost.pomerium.io
     to: http://localhost:8787
+    allow_any_authenticated_user: true
     oidc_bridge:
       # The redirect URI must exactly match an entry in this list
       redirect_uris:
-        - http://localhost:8787/oauth/callback
-        - http://localhost:8787/auth/callback
+        - https://secure.localhost.pomerium.io/oauth/callback
+        - https://secure.localhost.pomerium.io/auth/callback
 ```
 
 | Key | Type | Default | Description |
