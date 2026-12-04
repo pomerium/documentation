@@ -17,8 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Backport
     if: >
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     permissions:
       actions: read # download the artifact from the trigger run
       contents: read
@@ -59,9 +58,9 @@ jobs:
         with:
           github_token: ${{ steps.generate_token.outputs.token }}
           source_pr_number: ${{ steps.pr.outputs.number }}
-          label_pattern: "^backport ([^ ]+)$"
-          branch_name: "backport-${pull_number}-to-${target_branch}"
-          pull_title: "${pull_title}"
-          pull_description: "Backport of #${pull_number} to `${target_branch}`."
+          label_pattern: '^backport ([^ ]+)$'
+          branch_name: 'backport-${pull_number}-to-${target_branch}'
+          pull_title: '${pull_title}'
+          pull_description: 'Backport of #${pull_number} to `${target_branch}`.'
           # backport labels are excluded automatically
-          copy_labels_pattern: ".*"
+          copy_labels_pattern: '.*'

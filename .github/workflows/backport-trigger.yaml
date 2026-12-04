@@ -19,8 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Record PR for backport
     if: >
-      github.event.pull_request.merged == true &&
-      contains(toJSON(github.event.pull_request.labels.*.name), '"backport ')
+      github.event.pull_request.merged == true && contains(toJSON(github.event.pull_request.labels.*.name), '"backport ')
     steps:
       - name: Save PR number
         env:
