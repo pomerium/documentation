@@ -1,0 +1,74 @@
+---
+id: normalize-path
+title: Normalize Path
+description: |
+  Normalize Path controls whether request URL paths are normalized according to RFC 3986 before routing and authorization.
+keywords:
+  - reference
+  - Normalize Path
+  - normalize_path
+  - path normalization
+  - RFC 3986
+pagination_prev: null
+pagination_next: null
+toc_max_heading_level: 2
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+import EnterpriseConfiguration from '../../../src/components/EnterpriseConfiguration';
+
+# Normalize Path
+
+## Summary
+
+**Normalize Path** controls whether Pomerium normalizes the URL path of each incoming request according to [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986#section-6) before the request is routed, authorized, and forwarded upstream.
+
+Normalization resolves dot segments in the path. For example, `/a/./b/../c` becomes `/a/c`.
+
+## How to Configure
+
+<Tabs>
+<TabItem value="Core" label="Core">
+
+| **Config file keys** | **Environment variables** | **Type** | **Default** |
+| :------------------- | :------------------------ | :------- | :---------- |
+| `normalize_path`     | `NORMALIZE_PATH`          | `bool`   | `true`      |
+
+### Examples
+
+```yaml
+normalize_path: false
+```
+
+```bash
+NORMALIZE_PATH=false
+```
+
+</TabItem>
+<TabItem value="Enterprise" label="Enterprise">
+
+<EnterpriseConfiguration
+  name="normalize_path"
+  resource="settings"
+  via={['terraform']}
+/>
+
+</TabItem>
+<TabItem value="Kubernetes" label="Kubernetes">
+
+| **[Parameter name](/docs/deploy/k8s/reference#spec)** | **Type** | **Usage** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `normalizePath` | `boolean` | **optional** | `true` |
+
+### Examples
+
+```yaml
+normalizePath: false
+```
+
+See [Kubernetes - Global Configuration](/docs/deploy/k8s/configure) for more information.
+
+</TabItem>
+</Tabs>
