@@ -139,47 +139,34 @@ The assumption is that Pomerium is installed into the `pomerium` namespace, and 
 The below command will expose the Pomerium Core Databroker gRPC interface.
 
 ```console
-kubectl apply -k github.com/pomerium/documentation/k8s/core
+kubectl apply -k github.com/pomerium/install//enterprise/kustomize/core\?ref=main
 ```
 
 ## Deploy Enterprise Console
 
 ```console
-kubectl apply -k github.com/pomerium/documentation/k8s/console
+kubectl apply -k github.com/pomerium/install//enterprise/kustomize/console\?ref=main
 ```
 
 The Enterprise Console need be configured before it becomes fully operational.
 
 ## Configure Enterprise Console
 
-Create a `config` directory, and fill in the configuration parameters for the following template files:
+Create a `config` directory from the [configuration templates] in the `pomerium/install` repository:
 
-import CodeBlock from '@theme/CodeBlock';
+```bash
+mkdir config
+for f in kustomization.yaml config.yaml secret.yaml ingress-console.yaml; do
+  curl -fsSL -o "config/$f" \
+    "https://raw.githubusercontent.com/pomerium/install/main/enterprise/kustomize/config-template/$f"
+done
+```
 
-import Config from '!!raw-loader!@site/k8s/config-template/config.yaml';
-import Ingress from '!!raw-loader!@site/k8s/config-template/ingress-console.yaml';
-import Kustomization from '!!raw-loader!@site/k8s/config-template/kustomization.yaml';
-import Secret from '!!raw-loader!@site/k8s/config-template/secret.yaml';
+Then fill in the configuration parameters in each file:
 
-<CodeBlock language="jsx" title="kustomization.yaml">
-  {Kustomization}
-</CodeBlock>
-
-See [Environment Variables] for Config and Secret keys description.
-
-<CodeBlock language="jsx" title="config.yaml">
-  {Config}
-</CodeBlock>
-
-<CodeBlock language="jsx" title="secret.yaml">
-  {Secret}
-</CodeBlock>
-
-Create [Ingress] for Console.
-
-<CodeBlock language="jsx" title="ingress-console.yaml">
-  {Ingress}
-</CodeBlock>
+- [`config.yaml`](https://github.com/pomerium/install/blob/main/enterprise/kustomize/config-template/config.yaml) and [`secret.yaml`](https://github.com/pomerium/install/blob/main/enterprise/kustomize/config-template/secret.yaml): the Console settings and secrets. See [Environment Variables] for a description of each key.
+- [`ingress-console.yaml`](https://github.com/pomerium/install/blob/main/enterprise/kustomize/config-template/ingress-console.yaml): the [Ingress] for the Console.
+- [`kustomization.yaml`](https://github.com/pomerium/install/blob/main/enterprise/kustomize/config-template/kustomization.yaml): applies the above into the `pomerium-enterprise` namespace.
 
 ```console
 
@@ -189,6 +176,7 @@ kubectl apply -k ./config
 
 [pomerium kustomize]: /docs/deploy/k8s/install
 [environment variables]: /docs/deploy/enterprise/configure
+[configuration templates]: https://github.com/pomerium/install/tree/main/enterprise/kustomize/config-template
 [ingress]: /docs/deploy/k8s/ingress
 
 </TabItem>
