@@ -25,6 +25,22 @@ Changelog notes for Pomerium Core can be found on [GitHub](https://github.com/po
 
 This page contains the list of deprecations and important or breaking changes for Pomerium Core. Please read it carefully before upgrading.
 
+### 0.34.3
+
+#### Upgrade proxy services before authorize services
+
+In [split-service deployments](/docs/reference/service-mode), the authorize service now accepts gRPC calls only from a proxy service in the same installation. The proxy proves this with a token derived from the [shared secret](/docs/reference/shared-secret), and a proxy older than v0.34.3 does not send that token. Upgrade every proxy service before any authorize service, or the authorize service will reject requests from the older proxies and traffic will drop.
+
+#### Use different values for `address` and `grpc_address`
+
+Pomerium now rejects a configuration where [`address`](/docs/reference/address) and [`grpc_address`](/docs/reference/grpc#grpc-address) are equal. When they were equal, the internal gRPC services were reachable on the public port. Set `grpc_address` to a different address before upgrading.
+
+#### Sign in again from MCP clients
+
+Pomerium now binds each MCP access token to the hostname of the route it was issued for, and rejects it with 401 on any other hostname. MCP access and refresh tokens issued before the upgrade are rejected, so MCP clients must sign in again. Routes that share a hostname still share tokens, so give each MCP server its own hostname. See [MCP reference](/docs/capabilities/mcp/reference).
+
+For all changes in this release, see the [v0.34.3 release notes](https://github.com/pomerium/pomerium/releases/tag/v0.34.3).
+
 ### 0.34.0
 
 Official Pomerium Core binaries and container images now use the Pomerium Community Edition License. Source code remains licensed under Apache 2.0. Review the [licensing announcement](https://www.pomerium.com/blog/we-are-changing-how-we-license-pomerium-builds) for eligibility and commercial licensing requirements before upgrading.
