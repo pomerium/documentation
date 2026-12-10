@@ -1,0 +1,71 @@
+---
+id: merge-slashes
+title: Merge Slashes
+description: |
+  Merge Slashes controls whether adjacent slashes in request URL paths are merged into one before routing and authorization.
+keywords:
+  - reference
+  - Merge Slashes
+  - merge_slashes
+  - path normalization
+pagination_prev: null
+pagination_next: null
+toc_max_heading_level: 2
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+import EnterpriseConfiguration from '../../../src/components/EnterpriseConfiguration';
+
+# Merge Slashes
+
+## Summary
+
+**Merge Slashes** controls whether Pomerium merges adjacent slashes in the URL path of each incoming request into a single slash before the request is routed, authorized, and forwarded upstream. For example, `/an//example` becomes `/an/example`.
+
+## How to Configure
+
+<Tabs>
+<TabItem value="Core" label="Core">
+
+| **Config file keys** | **Environment variables** | **Type** | **Default** |
+| :------------------- | :------------------------ | :------- | :---------- |
+| `merge_slashes`      | `MERGE_SLASHES`           | `bool`   | `true`      |
+
+### Examples
+
+```yaml
+merge_slashes: false
+```
+
+```bash
+MERGE_SLASHES=false
+```
+
+</TabItem>
+<TabItem value="Enterprise" label="Enterprise">
+
+<EnterpriseConfiguration
+  name="merge_slashes"
+  resource="settings"
+  via={['terraform']}
+/>
+
+</TabItem>
+<TabItem value="Kubernetes" label="Kubernetes">
+
+| **[Parameter name](/docs/deploy/k8s/reference#spec)** | **Type** | **Usage** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `mergeSlashes` | `boolean` | **optional** | `true` |
+
+### Examples
+
+```yaml
+mergeSlashes: false
+```
+
+See [Kubernetes - Global Configuration](/docs/deploy/k8s/configure) for more information.
+
+</TabItem>
+</Tabs>
