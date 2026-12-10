@@ -1,0 +1,81 @@
+---
+# cSpell:ignore Fexample Fadmin
+
+id: path-with-escaped-slashes-action
+title: Path With Escaped Slashes Action
+description: |
+  Path With Escaped Slashes Action controls how Pomerium handles requests whose URL path contains escaped slash or backslash characters.
+keywords:
+  - reference
+  - Path With Escaped Slashes Action
+  - path_with_escaped_slashes_action
+  - escaped slashes
+  - path normalization
+pagination_prev: null
+pagination_next: null
+toc_max_heading_level: 2
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+# Path With Escaped Slashes Action
+
+## Summary
+
+**Path With Escaped Slashes Action** controls how Pomerium handles a request whose URL path contains an escaped slash (`%2F` or `%2f`) or an escaped backslash (`%5C` or `%5c`).
+
+By default, Pomerium rejects these requests.
+
+Escaped slashes can make Pomerium and an upstream service disagree about a request's path. Pomerium may see `/public%2F..%2Fadmin` as a single path segment under `/public`, while an upstream service that decodes `%2F` sees `/public/../admin`. Rejecting these requests prevents route matching and [policy](/docs/internals/ppl) evaluation from being bypassed in this way.
+
+## How to Configure
+
+<Tabs>
+<TabItem value="Core" label="Core">
+
+| **Config file keys** | **Environment variables** | **Type** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `path_with_escaped_slashes_action` | `PATH_WITH_ESCAPED_SLASHES_ACTION` | `string` | `reject_request` |
+
+### Examples
+
+```yaml
+path_with_escaped_slashes_action: keep_unchanged
+```
+
+```bash
+PATH_WITH_ESCAPED_SLASHES_ACTION=keep_unchanged
+```
+
+</TabItem>
+<TabItem value="Enterprise" label="Enterprise">
+
+The `path_with_escaped_slashes_action` setting is a bootstrap setting and cannot be configured in the Console UI.
+
+</TabItem>
+<TabItem value="Kubernetes" label="Kubernetes">
+
+| **[Parameter name](/docs/deploy/k8s/reference#spec)** | **Type** | **Usage** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `pathWithEscapedSlashesAction` | `string` | **optional** | `reject_request` |
+
+### Examples
+
+```yaml
+pathWithEscapedSlashesAction: keep_unchanged
+```
+
+See [Kubernetes - Global Configuration](/docs/deploy/k8s/configure) for more information.
+
+</TabItem>
+</Tabs>
+
+### Options
+
+| **Options** | **Description** |
+| :-- | :-- |
+| `reject_request` | Reject the request with a `400 Bad Request` response. This is the default. |
+| `keep_unchanged` | Forward the path with the escaped sequences unchanged. |
+| `unescape_and_forward` | Decode `%2F` to `/` and `%5C` to `\`, then forward the request using the decoded path. |
+| `unescape_and_redirect` | Decode `%2F` to `/` and `%5C` to `\`, then redirect the client to the decoded path. Requests without escaped slashes are forwarded unchanged. |
