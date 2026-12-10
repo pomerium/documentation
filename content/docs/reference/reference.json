@@ -643,6 +643,14 @@
     "path": "/routes/headers",
     "title": "Headers Settings"
   },
+  "headers-with-underscores-action": {
+    "description": "Controls how Pomerium handles requests that include header names containing underscore characters.",
+    "id": "headers-with-underscores-action",
+    "path": "/headers-with-underscores-action",
+    "services": ["proxy"],
+    "title": "Headers With Underscores Action",
+    "type": "string"
+  },
   "health-checks": {
     "description": "Issues periodic health check requests to upstream servers. Unhealthy servers won't serve traffic.",
     "id": "health-checks",
@@ -1164,6 +1172,14 @@
     "title": "MCP Server Upstream OAuth2 Token URL",
     "type": "string"
   },
+  "merge-slashes": {
+    "description": "Controls whether adjacent slashes in request URL paths are merged into one before routing and authorization.",
+    "id": "merge-slashes",
+    "path": "/merge-slashes",
+    "services": ["proxy"],
+    "title": "Merge Slashes",
+    "type": "boolean"
+  },
   "metrics-address": {
     "description": "Expose a prometheus format HTTP endpoint on the specified address.",
     "id": "metrics-address",
@@ -1217,6 +1233,35 @@
     "id": "new-enrollment",
     "path": "/../integrations/device-context/webauthn#new-enrollment-enterprise",
     "title": "New Enrollment"
+  },
+  "normalize-path": {
+    "description": "Controls whether request URL paths are normalized according to RFC 3986 before routing and authorization.",
+    "id": "normalize-path",
+    "path": "/normalize-path",
+    "services": ["proxy"],
+    "title": "Normalize Path",
+    "type": "boolean"
+  },
+  "oidc-bridge-client-secret": {
+    "description": "Client secret to use for upstream applications that do not support public clients / PKCE.",
+    "id": "oidc-bridge-client-secret",
+    "path": "/oidc-bridge#client-secret",
+    "title": "Client secret",
+    "type": "string"
+  },
+  "oidc-bridge": {
+    "description": "Default OIDC bridge settings for all routes. When enabled, Pomerium acts as an OpenID provider for upstream applications. Routes can override these settings.",
+    "id": "oidc-bridge",
+    "path": "/oidc-bridge",
+    "title": "OIDC Bridge",
+    "type": "object"
+  },
+  "oidc-bridge-redirect-uris": {
+    "description": "List of redirect URIs that upstream applications may use when signing in through the OIDC bridge. When empty, any subpath of the route's To address is allowed.",
+    "id": "oidc-bridge-redirect-uris",
+    "path": "/oidc-bridge#redirect-uris",
+    "title": "OIDC Bridge Redirect URIs",
+    "type": "array of strings"
   },
   "outlier-detection": {
     "description": "Removes unhealthy upstream hosts from the load balancing set based on outlier detection.",
@@ -1288,6 +1333,14 @@
     "path": "/routes/path-rewriting",
     "services": ["proxy"],
     "title": "Path Rewriting Settings",
+    "type": "string"
+  },
+  "path-with-escaped-slashes-action": {
+    "description": "Controls how Pomerium handles requests whose URL path contains escaped slash or backslash characters.",
+    "id": "path-with-escaped-slashes-action",
+    "path": "/path-with-escaped-slashes-action",
+    "services": ["proxy"],
+    "title": "Path With Escaped Slashes Action",
     "type": "string"
   },
   "policy-definition": {
