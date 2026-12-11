@@ -37,4 +37,4 @@ Well, there's a few things you can do:
   - Pomerium Zero provides a hosted configuration UI for managing your Pomerium configurations.
   - See [**Import Core Config to Zero**](/docs/deploy/cloud/import) for more information.
 
-You're bound to have some questions and feedback along the way. Visit our [Discuss page](https://discuss.pomerium.com/) to ask questions, see what our users are up to, and let us know what you thought of our Guided Tutorials!
+You're bound to have some questions and feedback along the way. Visit [GitHub Discussions](https://github.com/pomerium/pomerium/discussions) to ask questions, see what our users are up to, and let us know what you thought of our Guided Tutorials!

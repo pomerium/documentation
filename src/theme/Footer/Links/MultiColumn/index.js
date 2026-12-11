@@ -76,13 +76,6 @@ export default function FooterLinksMultiColumn({columns}) {
               <span className="fa-brands fa-github" />
             </IconButton>
           </li>
-          <li style={{display: 'inline-block'}}>
-            <IconButton
-              color="primary"
-              onClick={() => window.open('https://discuss.pomerium.com/')}>
-              <span className="fa-brands fa-discourse" />
-            </IconButton>
-          </li>
         </ul>
       </div>
       {columns.map((column, i) => (
