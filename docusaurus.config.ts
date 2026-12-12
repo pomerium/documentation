@@ -71,9 +71,6 @@ const config: Config = {
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
-        gtag: {
-          trackingID: [`${process.env.GA4}`, `${process.env.GA}`],
-        },
         sitemap: {
           filename: 'docs/sitemap.xml',
           // Emit <lastmod> so Google prioritizes recrawl of changed pages.
@@ -277,12 +274,6 @@ const config: Config = {
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css',
   ],
   plugins: [
-    [
-      require.resolve('docusaurus-gtm-plugin'),
-      {
-        id: process.env.GTM,
-      },
-    ],
     // Only the production build of `main` is indexable.
     require.resolve('./plugins/robots-txt-plugin'),
     // Generate llms.txt file for LLM consumption
@@ -360,10 +351,6 @@ function darkCodeTheme() {
 
 if (!process.env.ALGOLIA_APPID) {
   delete (config.themeConfig as any).algolia;
-}
-
-if (!process.env.GA) {
-  delete (config.presets as any)[0][1].googleAnalytics;
 }
 
 module.exports = config;
