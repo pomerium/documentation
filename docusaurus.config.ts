@@ -203,7 +203,7 @@ const config: Config = {
             },
             {
               label: 'Community',
-              to: 'https://discuss.pomerium.com/',
+              to: 'https://github.com/pomerium/pomerium/discussions',
             },
             {
               label: 'Guides',
