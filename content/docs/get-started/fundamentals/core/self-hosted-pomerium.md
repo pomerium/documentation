@@ -77,21 +77,20 @@ Certain steps will vary depending on your VM and Cloud provider.
 
 If you set up a VM using Debian, you can use Pomerium's Debian OS package to install the latest version:
 
-1. Go to [Cloudsmith.io](https://cloudsmith.io/~pomerium/repos/pomerium/groups/) and select the **Set Me Up** dropdown menu
-
-2. Select **Debian**
-
-3. Copy the following curl command and run it in your VM's terminal:
+1. Add Pomerium's APT repository and its signing key:
 
 ```sh
-curl -1sLf \
-'https://dl.cloudsmith.io/public/pomerium/pomerium/setup.deb.sh' \
-| sudo -E bash
+sudo curl -fsSL -o /usr/share/keyrings/pomerium.asc \
+  https://us-apt.pkg.dev/doc/repo-signing-key.gpg
+
+echo 'deb [signed-by=/usr/share/keyrings/pomerium.asc] https://us-apt.pkg.dev/projects/pomerium-public-prd pomerium-apt main' \
+  | sudo tee /etc/apt/sources.list.d/pomerium.list
 ```
 
-Now, install Pomerium:
+2. Install Pomerium:
 
 ```sh
+sudo apt update
 sudo apt install pomerium
 ```
 
