@@ -25,7 +25,9 @@ This reference covers all of Pomerium's **Certificates Settings**:
 
 All certificates supplied to Pomerium must be in **PEM** format.
 
-Pomerium supports certificates with RSA or ECDSA keys. For server or client certificates with ECDSA keys, Pomerium supports only the **P-256** curve. For certificate authorities with ECDSA keys, Pomerium supports the P-384 and P-521 curves as well.
+Pomerium supports RSA certificates and ECDSA certificates. For ECDSA, use P-256 or P-384 for server and client certificates. Certificate authorities can also use P-521.
+
+Before you switch to P-384, check that all clients and upstream services accept it. Some TLS 1.2 clients that work with P-256 cannot use a P-384 certificate. You can keep your existing certificate and still negotiate hybrid post-quantum key exchange with compatible TLS 1.3 peers.
 
 :::
 

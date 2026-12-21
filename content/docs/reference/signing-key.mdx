@@ -102,10 +102,11 @@ If multiple keys are supplied in the PEM data, the first one will be used for si
 
 ### Key rotation
 
-To implement key rotation, follow a 3-step process:
+With Pomerium Core v0.35 or later, you can rotate an explicitly configured ES256 key to ES384. First, check that all upstream applications can verify ES384 signatures and select keys by key ID (`kid`).
 
-1. Generate a new key and add it to the existing PEM data.
-2. Swap the order of the keys in the PEM data so that the new key is first and will be used for all subsequent signing.
-3. Remove the old key from the list.
+1. Append the new private key to the existing PEM data on all instances. For ES384, use a P-384 key. Keep the current key first.
+2. Check that every instance publishes both public keys at the JWKS endpoint. Wait for upstream applications to refresh their cached keys.
+3. Move the new key to the first position on all instances. Check that the applications accept JWTs signed with the new key. To roll back, put the old key first again.
+4. Keep both keys available until all JWTs signed with the old key have expired. Then remove the old key.
 
-With sufficient time between the steps, this process should be resilient to caching of the JWKS endpoint by applications.
+If you use a key derived from the shared secret, configuring an explicit signing key replaces the derived key in the JWKS. Plan the change with your upstream applications before you switch.
