@@ -25,6 +25,12 @@ Changelog notes for Pomerium Core can be found on [GitHub](https://github.com/po
 
 This page contains the list of deprecations and important or breaking changes for Pomerium Core. Please read it carefully before upgrading.
 
+### 0.36.0
+
+#### Paths with semicolons are rejected by default
+
+Pomerium now rejects any request whose URL path contains a semicolon, either literal (`;`) or percent-encoded (`%3B`), with a `400 Bad Request` response. Semicolons in the query string are still allowed. If an upstream service needs semicolons in the path, set [`reject_path_semicolons`](/docs/reference/path-normalization#reject-path-semicolons) to `false` before upgrading.
+
 ### 0.34.3
 
 #### Upgrade proxy services before authorize services
