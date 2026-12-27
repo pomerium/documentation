@@ -5,9 +5,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 import {Config} from '@docusaurus/types';
 import type {Options as OpenApiPluginOptions} from 'docusaurus-plugin-openapi-docs';
 
-const dotenv = require('dotenv');
-
-dotenv.config();
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+    throw error;
+  }
+}
 
 const config: Config = {
   title: 'Pomerium',

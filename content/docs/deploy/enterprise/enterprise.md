@@ -15,7 +15,7 @@ keywords:
   ]
 ---
 
-import ClearIcon from '@mui/icons-material/Clear';
+import ClearIcon from '@site/src/components/ClearIcon';
 
 # Pomerium Enterprise
 

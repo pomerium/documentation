@@ -46,7 +46,7 @@ Enterprise-only sidebar items use `className: 'enterprise'`.
 
 ### Custom components
 
-- `src/components/ReferenceTable.js` — MUI DataGridPro for config reference, reads from `content/docs/reference/reference.json`
+- `src/components/ReferenceTable.js` — Searchable, sortable config reference table that reads from `content/docs/reference/reference.json`
 - `src/theme/Admonition/Types.js` — Custom `:::enterprise` admonition type
 - `plugins/llms-txt-plugin.js` — Generates `/llms.txt` during build for LLM consumption
 
