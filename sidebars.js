@@ -83,6 +83,7 @@ const sidebars = {
             },
           ],
         },
+        'docs/capabilities/two-person-approval',
         'docs/capabilities/branding',
         'docs/capabilities/self-remediation',
         'docs/capabilities/original-request-context',

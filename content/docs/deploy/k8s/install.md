@@ -18,7 +18,7 @@ Use Pomerium as a first-class secure-by-default Ingress Controller. The Pomerium
 ## Deploy
 
 ```console
-kubectl apply -k github.com/pomerium/ingress-controller/config/default\?ref=0-33-0
+kubectl apply -k github.com/pomerium/ingress-controller/config/default\?ref=0-34-0
 ```
 
 The Pomerium Ingress Controller is now installed into your cluster.
@@ -47,12 +47,12 @@ You need complete [Global Configuration](./configure) for Pomerium to become ful
 For example, to install the Gateway API variant:
 
 ```console
-kubectl apply -k github.com/pomerium/ingress-controller/config/gateway-api\?ref=0-33-0
+kubectl apply -k github.com/pomerium/ingress-controller/config/gateway-api\?ref=0-34-0
 ```
 
 :::note
 
-Always pin `?ref=` to a version branch such as `0-33-0` rather than `main`, so that your installs are reproducible and you upgrade deliberately.
+Always pin `?ref=` to a version branch such as `0-34-0` rather than `main`, so that your installs are reproducible and you upgrade deliberately.
 
 :::
 
@@ -95,7 +95,7 @@ The following resources are created:
 You may render this set of resources to a flat manifest — to inspect it, to review it in a pull request, or to feed a pipeline that does not run `kustomize` itself — with [`kustomize`](https://kustomize.io/) directly against the [`pomerium/ingress-controller`](https://github.com/pomerium/ingress-controller/tree/main/config) repo:
 
 ```console
-kustomize build github.com/pomerium/ingress-controller/config/default\?ref=0-33-0
+kustomize build github.com/pomerium/ingress-controller/config/default\?ref=0-34-0
 ```
 
 </details>
@@ -106,7 +106,7 @@ kustomize build github.com/pomerium/ingress-controller/config/default\?ref=0-33-
 
 ```yaml title="kustomization.yaml"
 resources:
-  - github.com/pomerium/ingress-controller/config/default?ref=0-33-0
+  - github.com/pomerium/ingress-controller/config/default?ref=0-34-0
 patches:
   - path: patch-proxy-external-dns.yaml
 ```
@@ -133,7 +133,7 @@ You must configure [storage persistence](/docs/internals/data-storage) in order 
 
 ```yaml title="kustomization.yaml"
 resources:
-  - github.com/pomerium/ingress-controller/config/default?ref=0-33-0
+  - github.com/pomerium/ingress-controller/config/default?ref=0-34-0
 patches:
   - path: patch-replicas.yaml
 ```
@@ -154,7 +154,7 @@ An `IngressClass` may be designated as a [default controller](https://kubernetes
 
 ```yaml title="kustomization.yaml"
 resources:
-  - github.com/pomerium/ingress-controller/config/default?ref=0-33-0
+  - github.com/pomerium/ingress-controller/config/default?ref=0-34-0
 patches:
   - path: patch-ingress-class.yaml
 ```
@@ -178,7 +178,7 @@ Make sure to always restrict access to the envoy admin interface ingress.
 
 ```yaml title="kustomization.yaml"
 resources:
-  - github.com/pomerium/ingress-controller/config/default?ref=0-33-0
+  - github.com/pomerium/ingress-controller/config/default?ref=0-34-0
   - admin-service.yaml
   - admin-ingress.yaml
 patches:

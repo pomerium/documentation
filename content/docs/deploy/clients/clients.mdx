@@ -85,31 +85,34 @@ See [GitHub Releases](https://github.com/pomerium/cli/releases) for a full list.
 
 <TabItem value="packages" label="Packages (RPM/DEB)">
 
-Install from [Cloudsmith](https://cloudsmith.io/~pomerium/repos/pomerium/packages/) or GitHub:
+Install from the Pomerium package repositories or download a package from [GitHub Releases](https://github.com/pomerium/cli/releases).
 
-For Debian or Ubuntu, configure the Cloudsmith repository with the setup script and install the package through APT:
+For Debian or Ubuntu, add the APT repository and its signing key, then install the package:
 
 ```bash
-curl -1sLf \
-  'https://dl.cloudsmith.io/public/pomerium/pomerium/setup.deb.sh' \
-  | sudo -E bash
+sudo curl -fsSL -o /usr/share/keyrings/pomerium.asc \
+  https://us-apt.pkg.dev/doc/repo-signing-key.gpg
+
+echo 'deb [signed-by=/usr/share/keyrings/pomerium.asc] https://us-apt.pkg.dev/projects/pomerium-public-prd pomerium-apt main' \
+  | sudo tee /etc/apt/sources.list.d/pomerium.list
 
 sudo apt-get update
 sudo apt-get install pomerium-cli
 ```
 
-For RPM-based distributions, configure the repository manually:
+For RPM-based distributions, add the YUM repository, then install the package:
 
-```abnf title="/etc/yum.repos.d/pomerium-cli.repo"
-[pomerium-pomerium]
-name=pomerium-pomerium
-baseurl=https://dl.cloudsmith.io/public/pomerium/pomerium/rpm/el/$releasever/$basearch
-repo_gpgcheck=1
+```abnf title="/etc/yum.repos.d/pomerium.repo"
+[pomerium]
+name=pomerium
+baseurl=https://us-yum.pkg.dev/projects/pomerium-public-prd/pomerium-yum
 enabled=1
-gpgkey=https://dl.cloudsmith.io/public/pomerium/pomerium/gpg.6E388440B94E1407.key
-gpgcheck=1
-sslverify=1
-pkg_gpgcheck=1
+repo_gpgcheck=0
+gpgcheck=0
+```
+
+```bash
+sudo dnf install pomerium-cli
 ```
 
 </TabItem>
