@@ -29,7 +29,7 @@ Pomerium Core (often referred to as _Pomerium Open Source_) is the primary serve
 
 ## Pre-Built Binaries
 
-We publish official binaries for Linux and macOS on our [GitHub Releases](https://github.com/pomerium/pomerium/releases) page, as well as OS packages (`deb` and `rpm`) via [Cloudsmith](https://cloudsmith.io/~pomerium/repos/pomerium/packages/).
+We publish official binaries for Linux and macOS on our [GitHub Releases](https://github.com/pomerium/pomerium/releases) page, as well as OS packages (`deb` and `rpm`) in our APT and YUM repositories.
 
 ### Standalone Binary
 
@@ -53,27 +53,38 @@ We publish official binaries for Linux and macOS on our [GitHub Releases](https:
 
 ### Linux Packages
 
-We provide OS packages via [Cloudsmith](https://cloudsmith.io/~pomerium/repos/pomerium/setup/). Supported formats:
+We provide OS packages in APT and YUM repositories. Supported formats:
 
 - `rpm` (Yum, DNF)
 - `deb` (Apt)
 
-To setup the repository run:
+For apt-based systems, add the repository and its signing key, then install Pomerium:
 
 ```bash
-curl -1sLf \
-  'https://dl.cloudsmith.io/public/pomerium/pomerium/setup.deb.sh' \
-  | sudo -E bash
+sudo curl -fsSL -o /usr/share/keyrings/pomerium.asc \
+  https://us-apt.pkg.dev/doc/repo-signing-key.gpg
+
+echo 'deb [signed-by=/usr/share/keyrings/pomerium.asc] https://us-apt.pkg.dev/projects/pomerium-public-prd pomerium-apt main' \
+  | sudo tee /etc/apt/sources.list.d/pomerium.list
+
+sudo apt-get update && sudo apt-get install pomerium
 ```
 
-Then install Pomerium via your package manager:
+For yum-based systems, add the repository:
+
+```abnf title="/etc/yum.repos.d/pomerium.repo"
+[pomerium]
+name=pomerium
+baseurl=https://us-yum.pkg.dev/projects/pomerium-public-prd/pomerium-yum
+enabled=1
+repo_gpgcheck=0
+gpgcheck=0
+```
+
+Then install Pomerium:
 
 ```bash
-# For yum-based systems:
-yum install pomerium
-
-# For apt-based systems:
-apt-get update && apt-get install pomerium
+sudo yum install pomerium
 ```
 
 ## Docker Images
