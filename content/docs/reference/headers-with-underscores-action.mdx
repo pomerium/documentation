@@ -1,0 +1,82 @@
+---
+id: headers-with-underscores-action
+title: Headers With Underscores Action
+description: |
+  Headers With Underscores Action controls how Pomerium handles requests that include header names containing underscore characters.
+keywords:
+  - reference
+  - Headers With Underscores Action
+  - headers_with_underscores_action
+  - underscores
+  - HTTP headers
+pagination_prev: null
+pagination_next: null
+toc_max_heading_level: 2
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+import EnterpriseConfiguration from '../../../src/components/EnterpriseConfiguration';
+
+# Headers With Underscores Action
+
+## Summary
+
+**Headers With Underscores Action** controls how Pomerium handles a request that includes a header whose name contains an underscore (`_`), such as `X_Custom_Header`.
+
+By default, Pomerium rejects these requests.
+
+## How to Configure
+
+<Tabs>
+<TabItem value="Core" label="Core">
+
+| **Config file keys** | **Environment variables** | **Type** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `headers_with_underscores_action` | `HEADERS_WITH_UNDERSCORES_ACTION` | `string` | `reject_request` |
+
+### Examples
+
+```yaml
+headers_with_underscores_action: drop_header
+```
+
+```bash
+HEADERS_WITH_UNDERSCORES_ACTION=drop_header
+```
+
+</TabItem>
+<TabItem value="Enterprise" label="Enterprise">
+
+<EnterpriseConfiguration
+  name="headers_with_underscores_action"
+  resource="settings"
+  via={['terraform']}
+/>
+
+</TabItem>
+<TabItem value="Kubernetes" label="Kubernetes">
+
+| **[Parameter name](/docs/deploy/k8s/reference#spec)** | **Type** | **Usage** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `headersWithUnderscoresAction` | `string` | **optional** | `reject_request` |
+
+### Examples
+
+```yaml
+headersWithUnderscoresAction: drop_header
+```
+
+See [Kubernetes - Global Configuration](/docs/deploy/k8s/configure) for more information.
+
+</TabItem>
+</Tabs>
+
+### Options
+
+| **Options** | **Description** |
+| :-- | :-- |
+| `reject_request` | Reject the request. This is the default. |
+| `drop_header` | Remove headers whose names contain underscores, then process the request as usual. |
+| `allow` | Forward headers whose names contain underscores unchanged. |

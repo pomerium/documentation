@@ -14,6 +14,7 @@ import Tabs from '@theme/Tabs';
 
 import Config from '!!raw-loader!/content/examples/guides/guacamole/config.yaml';
 import Compose from '!!raw-loader!/content/examples/guides/guacamole/docker-compose.yaml';
+import ZeroComposeToken from '@site/content/docs/admonitions/_zero-compose-token.mdx';
 
 # Secure Apache Guacamole with Pomerium
 
@@ -87,11 +88,24 @@ The Compose file below mounts that `init/` directory into PostgreSQL so the sche
 
 ## Run the stack
 
-The Compose file runs Pomerium Core alongside Guacamole's three services (for Zero, drop the `pomerium` service and use the `compose.yaml` from the Quickstart with your `POMERIUM_ZERO_TOKEN`, keeping the rest below):
+The Compose file runs Pomerium alongside Guacamole's three services:
 
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+<Tabs queryString="type">
+<TabItem value="zero" label="Pomerium Zero" default>
+
+<ZeroComposeToken />
+
+</TabItem>
+<TabItem value="core" label="Pomerium Core">
+
+Place the `config.yaml` from the previous step next to this `docker-compose.yaml`.
+
+</TabItem>
+</Tabs>
 
 Start it:
 

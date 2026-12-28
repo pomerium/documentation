@@ -13,6 +13,7 @@ import Tabs from '@theme/Tabs';
 
 import Config from '!!raw-loader!/content/examples/guides/cockpit/config.yaml';
 import Compose from '!!raw-loader!/content/examples/guides/cockpit/docker-compose.yaml';
+import ZeroComposeToken from '@site/content/docs/admonitions/_zero-compose-token.mdx';
 
 # Secure Cockpit with Pomerium
 
@@ -82,11 +83,24 @@ On a Linux host running Cockpit as a system service, this file lives at `/etc/co
 
 ## Run the stack
 
-The Compose file runs Pomerium Core and Cockpit together. Cockpit runs in plain-HTTP "bastion" mode (`--no-tls`) because Pomerium terminates TLS in front of it (for Zero, drop the `pomerium` service and use the `compose.yaml` from the Quickstart with your `POMERIUM_ZERO_TOKEN`, keeping the `cockpit` service below):
+The Compose file runs Pomerium and Cockpit together. Cockpit runs in plain-HTTP "bastion" mode (`--no-tls`) because Pomerium terminates TLS in front of it:
 
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+<Tabs queryString="type">
+<TabItem value="zero" label="Pomerium Zero" default>
+
+<ZeroComposeToken />
+
+</TabItem>
+<TabItem value="core" label="Pomerium Core">
+
+Place the `config.yaml` from the previous step next to this `docker-compose.yaml`.
+
+</TabItem>
+</Tabs>
 
 Put the `cockpit.conf` from the previous section next to the Compose file, then start it:
 

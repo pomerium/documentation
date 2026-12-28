@@ -12,6 +12,7 @@ import Tabs from '@theme/Tabs';
 
 import Config from '!!raw-loader!/content/examples/guides/transmission/config.yaml';
 import Compose from '!!raw-loader!/content/examples/guides/transmission/docker-compose.yaml';
+import ZeroComposeToken from '@site/content/docs/admonitions/_zero-compose-token.mdx';
 
 # Secure Transmission with Pomerium
 
@@ -83,11 +84,24 @@ The host whitelist pins the daemon to the exact hostname you serve from Pomerium
 
 ## Run the stack
 
-The Compose file runs Pomerium Core and Transmission together (for Zero, drop the `pomerium` service and use the `compose.yaml` from the Quickstart with your `POMERIUM_ZERO_TOKEN`, keeping the `transmission` service below):
+The Compose file runs Pomerium and Transmission together:
 
 <CodeBlock language="yaml" title="docker-compose.yaml">
   {Compose}
 </CodeBlock>
+
+<Tabs queryString="type">
+<TabItem value="zero" label="Pomerium Zero" default>
+
+<ZeroComposeToken />
+
+</TabItem>
+<TabItem value="core" label="Pomerium Core">
+
+Place the `config.yaml` from the previous step next to this `docker-compose.yaml`.
+
+</TabItem>
+</Tabs>
 
 Start it:
 

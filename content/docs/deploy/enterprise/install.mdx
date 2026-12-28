@@ -38,69 +38,29 @@ Pomerium offers several ways to install the Enterprise Console to suit your orga
 <Tabs queryString="method">
 <TabItem label="Docker" value="docker">
 
-The Pomerium Enterprise Docker image is available at a private Cloudsmith Docker registry.
-
-To access the Pomerium Enterprise Docker image:
-
-1. In your terminal, run the following command:
-
-```shell
-docker login docker.cloudsmith.io
-```
-
-2. Enter your **username** and **password**:
-
-```shell
- % docker login docker.cloudsmith.io
-Username: <username>
-Password: <password>
-```
-
-3. Pull a specific tagged release of the Pomerium Enterprise image:
-
-```shell
-docker pull docker.cloudsmith.io/pomerium/enterprise/pomerium-console:${vX.X.X}
-```
+Pomerium Enterprise is included as part of the `pomerium/pomerium` and `pomerium/ingress-controller` docker images.
 
 See the [Enterprise Quickstart](/docs/deploy/enterprise/quickstart) for instructions to run and deploy the Enterprise Console with Docker Compose.
 
 </TabItem>
 <TabItem label="OS Packages" value="os-packages">
 
-You can find the latest `rpm` and `deb` packages on [Cloudsmith](https://cloudsmith.io/~pomerium/repos/pomerium/groups/) or download them from the [GitHub releases](https://github.com/pomerium/pomerium/releases) page.
+The `rpm` and `deb` packages are published to our APT and YUM repositories.
 
 | **Supported Operating Systems** | **Supported Architectures** |
 | :------------------------------ | :-------------------------- |
-| `linux`                         | `amd64`                     |
-| `darwin`                        | `arm64`                     |
+| `linux`                         | `amd64`, `arm64`            |
 
 ### DEB installation
 
-To automatically configure the repository for Debian and Ubuntu distributions:
-
-1. Replace `[access-key]` in the command below and run it:
+1. Add the repository and its signing key for Debian and Ubuntu distributions:
 
 ```bash
-curl -1sLf \
-'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/setup.deb.sh' \
-| sudo -E bash
-```
+sudo curl -fsSL -o /usr/share/keyrings/pomerium.asc \
+  https://us-apt.pkg.dev/doc/repo-signing-key.gpg
 
-To manually configure the repository, do the following:
-
-```bash
-apt-get install -y debian-keyring  # debian only
-apt-get install -y debian-archive-keyring  # debian only
-apt-get install -y apt-transport-https
-# For Debian Stretch, Ubuntu 16.04 and later
-keyring_location=/usr/share/keyrings/pomerium-enterprise-archive-keyring.gpg
-# For Debian Jessie, Ubuntu 15.10 and earlier
-keyring_location=/etc/apt/trusted.gpg.d/pomerium-enterprise.gpg
-curl -1sLf 'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/gpg.B1D0324399CB9BC3.key' |  gpg --dearmor >> ${keyring_location}
-curl -1sLf 'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/config.deb.txt?distro=debian&codename=wheezy&component=main' > /etc/apt/sources.list.d/pomerium-enterprise.list
-sudo chmod 644 ${keyring_location}
-sudo chmod 644 /etc/apt/sources.list.d/pomerium-enterprise.list
-apt-get update
+echo 'deb [signed-by=/usr/share/keyrings/pomerium.asc] https://us-apt.pkg.dev/projects/pomerium-public-prd pomerium-apt main' \
+  | sudo tee /etc/apt/sources.list.d/pomerium.list
 ```
 
 2. Update `apt` and install Pomerium Enterprise:
@@ -117,30 +77,21 @@ sudo systemctl enable --now pomerium-console
 
 ### RPM installation
 
-To automatically configure the repository for RHEL based distributions:
+1. Add the repository for RHEL based distributions:
 
-1. Replace [access-key] in the command below and run it:
-
-```bash
-curl -1sLf \
-'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/setup.rpm.sh' \
-| sudo -E bash
+```abnf title="/etc/yum.repos.d/pomerium.repo"
+[pomerium]
+name=pomerium
+baseurl=https://us-yum.pkg.dev/projects/pomerium-public-prd/pomerium-yum
+enabled=1
+repo_gpgcheck=0
+gpgcheck=0
 ```
 
-To manually configure the repository, run:
+2. Install Pomerium Enterprise:
 
 ```bash
-yum install yum-utils pygpgme
-rpm --import 'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/gpg.B1D0324399CB9BC3.key'
-curl -1sLf 'https://dl.cloudsmith.io/[access-key]/pomerium/enterprise/config.rpm.txt?distro=el&codename=9' > /tmp/pomerium-enterprise.repo
-yum-config-manager --add-repo '/tmp/pomerium-enterprise.repo'
-yum -q makecache -y --disablerepo='*' --enablerepo='pomerium-enterprise'
-```
-
-2. Update `yum` and install Pomerium Enterprise:
-
-```bash
-yum -y install pomerium-console
+sudo yum -y install pomerium-console
 ```
 
 After you've installed the package, enable and start the system service:
@@ -161,26 +112,16 @@ The assumption is that Pomerium is installed into the `pomerium` namespace, and 
 The below command will expose the Pomerium Core Databroker gRPC interface.
 
 ```console
-kubectl apply -k github.com/pomerium/documentation/k8s/core\?ref=0-31-0
+kubectl apply -k github.com/pomerium/documentation/k8s/core\?ref=main
 ```
 
 ## Deploy Enterprise Console
 
 ```console
-kubectl apply -k github.com/pomerium/documentation/k8s/console\?ref=0-31-0
+kubectl apply -k github.com/pomerium/documentation/k8s/console\?ref=main
 ```
 
 The Enterprise Console need be configured before it becomes fully operational.
-
-## Create Cloudsmith Directory Secret
-
-```console
-kubectl create secret docker-registry pomerium-enterprise-docker \
-    --namespace pomerium-enterprise \
-    --docker-server=docker.cloudsmith.io \
-    --docker-username=pomerium/enterprise \
-    --docker-password="your password provided by Pomerium Sales"
-```
 
 ## Configure Enterprise Console
 
@@ -242,7 +183,7 @@ Keep installation and [configuration](/docs/deploy/terraform) in separate Terraf
 - A Kubernetes cluster with a configured Terraform [Kubernetes provider](https://registry.terraform.io/providers/hashicorp/kubernetes/latest)
 - [Terraform](https://www.terraform.io/downloads) >= 1.0
 - A PostgreSQL database for the Enterprise Console
-- A Pomerium Enterprise license key and Cloudsmith registry credentials
+- A Pomerium Enterprise license key
 
 ### Required Providers
 
@@ -305,9 +246,6 @@ module "pomerium_enterprise_console" {
 
   # Namespace where Pomerium Core is deployed
   core_namespace_name = "pomerium"
-
-  # Enterprise image registry credentials
-  image_registry_password = var.cloudsmith_password
 
   # Enterprise license
   license_key = var.pomerium_license_key
