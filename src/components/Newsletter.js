@@ -1,6 +1,18 @@
-import {ArrowForward} from '@mui/icons-material';
 import React from 'react';
 import MailchimpSubscribe from 'react-mailchimp-subscribe';
+
+function ArrowForward() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true">
+      <path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
+    </svg>
+  );
+}
 
 const url =
   'https://pomerium.us19.list-manage.com/subscribe/post?u=76f0996a737c138396687fd6b&amp;id=2f4f70cf07';

@@ -5,9 +5,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 import {Config} from '@docusaurus/types';
 import type {Options as OpenApiPluginOptions} from 'docusaurus-plugin-openapi-docs';
 
-const dotenv = require('dotenv');
-
-dotenv.config();
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+    throw error;
+  }
+}
 
 const config: Config = {
   title: 'Pomerium',
@@ -287,22 +291,6 @@ const config: Config = {
     require.resolve('./plugins/robots-txt-plugin'),
     // Generate llms.txt file for LLM consumption
     require.resolve('./plugins/llms-txt-plugin'),
-    // async function customPlugin(context, opts) {
-    //   return {
-    //     name: 'custom-plugin',
-    //     configureWebpack(config, isServer, utils, content) {
-    //       return {
-    //         plugins: [
-    //           new webpack.DefinePlugin({
-    //             // IMPORTANT: To fix debug library‘s bug
-    //             // {}.DEBUG = namespaces; // SyntaxError: Unexpected token '.'
-    //             'process.env.DEBUG': 'process.env.DEBUG',
-    //           }),
-    //         ],
-    //       };
-    //     },
-    //   };
-    // },
     [
       'docusaurus-pushfeedback',
       {

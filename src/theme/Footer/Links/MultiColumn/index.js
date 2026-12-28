@@ -4,13 +4,35 @@
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
  */
-import {IconButton} from '@mui/material';
 import Logo from '@site/static/img/logo.svg';
 import React from 'react';
 
 import LinkItem from '@theme/Footer/LinkItem';
 
 import {FooterNewsletterForm} from '../../../../components/Newsletter';
+
+const SOCIAL_LINKS = [
+  {
+    href: 'https://www.linkedin.com/company/pomerium-inc',
+    label: 'Pomerium on LinkedIn',
+    iconClass: 'fa-brands fa-linkedin-in',
+  },
+  {
+    href: 'https://twitter.com/pomerium_io',
+    label: 'Pomerium on X',
+    iconClass: 'fa-brands fa-x-twitter',
+  },
+  {
+    href: 'https://github.com/pomerium',
+    label: 'Pomerium on GitHub',
+    iconClass: 'fa-brands fa-github',
+  },
+  {
+    href: 'https://discuss.pomerium.com/',
+    label: 'Pomerium Discuss',
+    iconClass: 'fa-brands fa-discourse',
+  },
+];
 
 function ColumnLinkItem({item}) {
   return item.html ? (
@@ -53,36 +75,24 @@ export default function FooterLinksMultiColumn({columns}) {
               <Logo />
             </a>
           </li>
-          <li style={{display: 'inline-block'}}>
-            <IconButton
-              onClick={() =>
-                window.open('https://www.linkedin.com/company/pomerium-inc')
-              }
-              color="primary">
-              <span className="fa-brands fa-linkedin-in" />
-            </IconButton>
-          </li>
-          <li style={{display: 'inline-block'}}>
-            <IconButton
-              color="primary"
-              onClick={() => window.open('https://twitter.com/pomerium_io')}>
-              <span className="fa-brands fa-x-twitter" />
-            </IconButton>
-          </li>
-          <li style={{display: 'inline-block'}}>
-            <IconButton
-              color="primary"
-              onClick={() => window.open('https://github.com/pomerium')}>
-              <span className="fa-brands fa-github" />
-            </IconButton>
-          </li>
-          <li style={{display: 'inline-block'}}>
-            <IconButton
-              color="primary"
-              onClick={() => window.open('https://discuss.pomerium.com/')}>
-              <span className="fa-brands fa-discourse" />
-            </IconButton>
-          </li>
+          {SOCIAL_LINKS.map((item) => (
+            <li key={item.href} style={{display: 'inline-block'}}>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer" // cSpell:ignore noopener noreferrer
+                aria-label={item.label}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '8px',
+                  color: 'var(--ifm-color-primary)',
+                }}>
+                <span className={item.iconClass} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
       {columns.map((column, i) => (

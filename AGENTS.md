@@ -46,7 +46,7 @@ Enterprise-only sidebar items use `className: 'enterprise'`.
 
 ### Custom components
 
-- `src/components/ReferenceTable.js` — MUI DataGridPro for config reference, reads from `content/docs/reference/reference.json`
+- `src/components/ReferenceTable.js` — Searchable, sortable config reference table that reads from `content/docs/reference/reference.json`
 - `src/theme/Admonition/Types.js` — Custom `:::enterprise` admonition type
 - `plugins/llms-txt-plugin.js` — Generates `/llms.txt` during build for LLM consumption
 
@@ -122,7 +122,7 @@ Follow the pattern: `docs: description of change (#PR)` or `docs(scope): descrip
 - Images go in `content/docs/[section]/img/` directories alongside the content.
 - The `content/docs/deploy/k8s/reference.md` file is excluded from oxfmt formatting (auto-generated).
 - Prose wrap is set to `never` — oxfmt won't reflow markdown text.
-- API docs are auto-generated from an OpenAPI spec via `redocusaurus` at `/docs/api/`.
+- API docs are auto-generated from an OpenAPI spec via `docusaurus-plugin-openapi-docs` at `/docs/api/`.
 
 ## Cutting a new docs version
 
