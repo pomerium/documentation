@@ -1,0 +1,71 @@
+---
+id: allow-service-workers
+title: Allow Service Workers
+description: 'Allow an upstream application to register service workers on a Pomerium route.'
+keywords: [reference, allow service workers, service worker]
+pagination_prev: null
+pagination_next: null
+toc_max_heading_level: 2
+---
+
+import TabItem from '@theme/TabItem';
+import Tabs from '@theme/Tabs';
+
+import EnterpriseConfiguration from '../../../../src/components/EnterpriseConfiguration';
+
+# Allow Service Workers
+
+## Summary
+
+**Allow Service Workers** controls whether the upstream application can register [service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API).
+
+When disabled, Pomerium blocks requests for service worker scripts with a `403` response. Pomerium identifies these requests by the `Service-Worker: script` header, which browsers send when fetching a service worker script.
+
+Service workers are blocked by default because Pomerium serves its own endpoints, such as `/.pomerium/callback/`, from the same origin as the upstream application. A service worker can intercept page requests within its scope, which may include requests to those endpoints that carry session credentials.
+
+:::caution
+
+Only enable this setting for upstream applications that you trust and that require service workers, such as some progressive web apps.
+
+:::
+
+## How to configure
+
+<Tabs>
+<TabItem value="Core" label="Core">
+
+| **YAML**/**JSON** setting | **Type**  | **Usage**    | **Default** |
+| :------------------------ | :-------- | :----------- | :---------- |
+| `allow_service_workers`   | `boolean` | **optional** | `false`     |
+
+### Examples
+
+```yaml
+routes:
+  - from: https://app.example.com
+    to: https://upstream.internal
+    allow_service_workers: true
+```
+
+</TabItem>
+<TabItem value="Enterprise" label="Enterprise">
+<EnterpriseConfiguration name="allow_service_workers" resource="route" via={['ui']}>
+
+Enable **Allow Service Workers** under **General** route settings in the Console.
+
+</EnterpriseConfiguration>
+</TabItem>
+<TabItem value="Kubernetes" label="Kubernetes">
+
+| **[Annotation name](/docs/deploy/k8s/ingress#set-ingress-annotations)** | **Type** | **Usage** | **Default** |
+| :-- | :-- | :-- | :-- |
+| `allow_service_workers` | `boolean` | **optional** | `false` |
+
+### Examples
+
+```yaml
+ingress.pomerium.io/allow_service_workers: 'true'
+```
+
+</TabItem>
+</Tabs>

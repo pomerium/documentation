@@ -140,6 +140,7 @@ The expandable list below contains the annotations available, which behave as de
 
 - [`ingress.pomerium.io/allow_any_authenticated_user`](/docs/reference/routes/allow-any-authenticated-user)
 - [`ingress.pomerium.io/allow_public_unauthenticated_access`](/docs/reference/routes/public-access)
+- [`ingress.pomerium.io/allow_service_workers`](/docs/reference/routes/allow-service-workers)
 - [`ingress.pomerium.io/allow_spdy`](/docs/reference/routes/timeouts#spdy)
 - [`ingress.pomerium.io/allow_websockets`](/docs/reference/routes/timeouts#websocket-connections)
 - [`ingress.pomerium.io/bearer_token_format`](/docs/reference/bearer-token-format)
