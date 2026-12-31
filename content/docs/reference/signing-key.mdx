@@ -1,5 +1,5 @@
 ---
-# cSpell:ignore ecparam genkey noout QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4 ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY genpkey provparam pkey MLDSA CNSA Gunicorn jwcrypto joserfc authn jose4j
+# cSpell:ignore ecparam genkey noout QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4 ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY genpkey provparam pkey MLDSA CNSA Gunicorn jwcrypto joserfc authn jose4j secp
 
 id: signing-key
 title: Signing Key
@@ -26,12 +26,15 @@ If the signing key is not configured explicitly, a signing key will be derived f
 
 Pomerium picks the signing algorithm from the type of the key. There is no separate algorithm setting.
 
-| **Key type** | **JWT `alg`** | **Available in** |
-| :-- | :-- | :-- |
-| EC P-256 (the default) | `ES256` | All versions |
-| RSA | `RS256` | All versions |
-| EC P-384 | `ES384` | v0.35 and later |
-| [ML-DSA](#post-quantum) (post-quantum) | `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` | v0.35 and later |
+| **Key type** | **JWT `alg`** | **Available in** | **NIST status for signing** |
+| :-- | :-- | :-- | :-- |
+| EC P-256 (the default) | `ES256` | All versions | Deprecated, disallowed after 2027 |
+| RSA | `RS256` | All versions | Deprecated after 2028, disallowed after 2032 |
+| EC P-384 | `ES384` | v0.35 and later | Deprecated after 2028, disallowed after 2032 |
+| EC P-521 | `ES512` | v0.35 and later | Deprecated after 2028, disallowed after 2032 |
+| [ML-DSA](#post-quantum) (post-quantum) | `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` | v0.35 and later | Acceptable |
+
+The last column comes from NIST's [transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) of December 30, 2026. NIST may change these dates.
 
 ## How to configure
 
@@ -123,7 +126,7 @@ With sufficient time between the steps, this process should be resilient to cach
 
 ## Sign with a post-quantum key \{#post-quantum}
 
-A large enough quantum computer could forge ES256, ES384, and RS256 signatures. ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) is a signature algorithm designed to resist that. To use it, give Pomerium v0.35 or later an ML-DSA signing key.
+A large enough quantum computer could forge every RSA and elliptic-curve signature. ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) is a signature algorithm designed to resist that. To use it, give Pomerium v0.35 or later an ML-DSA signing key.
 
 The signing key applies to every route. Before you switch, every application that verifies the `X-Pomerium-Jwt-Assertion` header must support ML-DSA, and every application behind Pomerium must accept a larger header.
 
@@ -146,7 +149,7 @@ Find every application that verifies the header and look it up here. We tested t
 | Envoy 1.38.9 `jwt_authn` filter, which Istio also uses | No | Yes |
 | Grafana 13.4.1 | No | Yes |
 
-For anything else, look for support for [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964) or your chosen ML-DSA algorithm, and test it first. If one of your applications can't verify ML-DSA, keep your current key. That includes applications set up with our Grafana, Istio, and Jenkins guides.
+For anything else, look for support for [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964) or your chosen ML-DSA algorithm, and test it first. If one of your applications can't verify ML-DSA, [use a P-384 key](#p-384) for now. That includes applications set up with our Grafana, Istio, and Jenkins guides.
 
 :::caution
 
@@ -171,7 +174,7 @@ By default, nginx, Apache HTTP Server, and Gunicorn accept about 8 KB for one he
 
 ### 3. Generate the key
 
-Use OpenSSL 3.5 or later. Choose ML-DSA-44 unless a policy requires something else. CNSA 2.0 requires ML-DSA-87.
+Use OpenSSL 3.5 or later. This example uses ML-DSA-44 because it adds the least to the header. NIST recommends ML-DSA-65 as the default parameter set, and CNSA 2.0 requires ML-DSA-87.
 
 ```bash
 openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
@@ -263,3 +266,11 @@ Pomerium then signs with a key it derives from the shared secret. You can't expo
 Do steps 1 to 3, then give Pomerium `mldsa.pem` alone, in one of the ways shown in step 4. Applications that cached the old key list reject requests until they fetch it again, usually within a minute. Then check your applications as in step 5.
 
 To go back, remove the setting.
+
+### If an application can't verify ML-DSA yet \{#p-384}
+
+A P-384 key doesn't protect you from a quantum computer, but NIST accepts it for longer than the default P-256 key, and the header stays small. Every verifier in step 1 accepts it. It needs Pomerium v0.35 or later: older versions can't sign with it and send no identity header. Generate the key, then follow steps 4 to 6 with `p384.pem` instead of `mldsa.pem`:
+
+```bash
+openssl ecparam -name secp384r1 -genkey -noout -out p384.pem
+```
