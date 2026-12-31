@@ -151,7 +151,7 @@ For upstream TLS (connections from Pomerium to the application or service):
   - ECDHE-RSA-AES256-SHA
   - AES256-GCM-SHA384
   - AES256-SHA
-- The following key exchange groups are offered, in this order. The first two are post-quantum and require TLS 1.3:
+- The following key exchange groups are offered, in this order. The first two are post-quantum and require TLS 1.3. TLS 1.3 servers that support only X25519 or P-256 need one extra round trip for each new connection:
   - X25519MLKEM768
   - MLKEM1024
   - NIST P-384
