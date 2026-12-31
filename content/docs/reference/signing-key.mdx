@@ -261,7 +261,7 @@ After a few days without errors, configure Pomerium with `mldsa.pem` alone so th
 
 ### Migrating from a shared-secret-derived key \{#no-signing-key}
 
-If `signing_key` is unset, Pomerium derives a signing key from `shared_secret`. Because that derived key cannot be exported, you cannot publish it alongside the new ML-DSA key. Plan a brief maintenance window for a single-step cutover.
+If `signing_key` is unset, Pomerium derives a signing key from `shared_secret`. Because that derived key cannot be exported, you cannot publish it alongside the new ML-DSA key. Plan a brief maintenance window for a single-step switch.
 
 Complete steps 1 through 3, then apply `mldsa.pem` directly using one of the configuration methods in step 4. Upstreams with a cached JWKS will reject requests until they refresh it, typically within a minute. Verify your applications as described in step 5.
 
