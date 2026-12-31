@@ -1,5 +1,5 @@
 ---
-# cSpell:ignore ecparam genkey noout QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4 ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY genpkey provparam pkey MLDSA CNSA Gunicorn jwcrypto joserfc authn jose4j secp
+# cSpell:ignore ecparam genkey noout genpkey provparam pkey MLDSA CNSA Gunicorn jwcrypto joserfc authn jose4j secp YxPhMRSBsWhv0n1PPy05QM5fT3bVReZdXnUqLb6nZyFSqmsemShig1qI8r3RDtvP czdhb Sevgfyo Vsmu Rfrd Nwfwr
 
 id: signing-key
 title: Signing Key
@@ -24,17 +24,17 @@ import Tabs from '@theme/Tabs';
 
 If the signing key is not configured explicitly, a signing key will be derived from the [shared secret](/docs/reference/shared-secret).
 
-Pomerium picks the signing algorithm from the type of the key. There is no separate algorithm setting.
+Pomerium infers the signing algorithm from the key type. There is no separate algorithm setting.
 
 | **Key type** | **JWT `alg`** | **Available in** | **NIST status for signing** |
 | :-- | :-- | :-- | :-- |
-| EC P-256 (the default) | `ES256` | All versions | Deprecated, disallowed after 2027 |
+| EC P-256 (default) | `ES256` | All versions | Deprecated, disallowed after 2027 |
 | RSA | `RS256` | All versions | Deprecated after 2028, disallowed after 2032 |
 | EC P-384 | `ES384` | v0.35 and later | Deprecated after 2028, disallowed after 2032 |
 | EC P-521 | `ES512` | v0.35 and later | Deprecated after 2028, disallowed after 2032 |
 | [ML-DSA](#post-quantum) (post-quantum) | `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` | v0.35 and later | Acceptable |
 
-The last column comes from NIST's [transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) of December 30, 2026. NIST may change these dates.
+NIST status values reflect the [NIST cryptographic transition timelines](https://csrc.nist.gov/projects/crypto-transitions/timelines) as of December 30, 2026, and are subject to change.
 
 ## How to configure
 
@@ -81,11 +81,11 @@ An upstream application can retrieve the corresponding public key(s) from Pomeri
 
 This allows the application to verify the integrity of the Pomerium JWT.
 
-For example, assuming you have [generated an ES256 key](https://github.com/pomerium/pomerium/blob/main/scripts/generate_self_signed_signing_key.sh) with the following commands:
+For example, assuming you have [generated an ES384 key](https://github.com/pomerium/pomerium/blob/main/scripts/generate_self_signed_signing_key.sh) with the following commands:
 
 ```bash
-# Generates an P-256 (ES256) signing key
-openssl ecparam  -genkey  -name prime256v1  -noout  -out ec_private.pem
+# Generates a P-384 (ES384) signing key. Requires Pomerium v0.35 or later.
+openssl ecparam  -genkey  -name secp384r1  -noout  -out ec_private.pem
 # careful! this will output your private key in terminal
 cat ec_private.pem | base64
 ```
@@ -102,11 +102,11 @@ curl https://route.int.example.com/.well-known/pomerium/jwks.json | jq
     {
       "use": "sig",
       "kty": "EC",
-      "kid": "ccc5bc9d835ff3c8f7075ed4a7510159cf440fd7bf7b517b5caeb1fa419ee6a1",
-      "crv": "P-256",
-      "alg": "ES256",
-      "x": "QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4",
-      "y": "PI95b-ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY"
+      "kid": "1b89745a1807abfdca61faeb99df03c6f050cbc1c7d9b83fff0f566bf29fa51e",
+      "crv": "P-384",
+      "alg": "ES384",
+      "x": "YxPhMRSBsWhv0n1PPy05QM5fT3bVReZdXnUqLb6nZyFSqmsemShig1qI8r3RDtvP",
+      "y": "A93pRIiiYG_0czdhbSevgfyo0JVsmuKCN1tPe69PRUzg1nK8VRfrdNwfwr_hNN0F"
     }
   ]
 }
@@ -124,19 +124,19 @@ To implement key rotation, follow a 3-step process:
 
 With sufficient time between the steps, this process should be resilient to caching of the JWKS endpoint by applications.
 
-## Sign with a post-quantum key \{#post-quantum}
+## Post-quantum signing keys (ML-DSA) \{#post-quantum}
 
-A large enough quantum computer could forge every RSA and elliptic-curve signature. ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) is a signature algorithm designed to resist that. To use it, give Pomerium v0.35 or later an ML-DSA signing key.
+A sufficiently capable quantum computer could forge any RSA or elliptic-curve signature. ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) is a post-quantum signature algorithm designed to resist that. Starting in Pomerium v0.35, configuring `signing_key` with an ML-DSA private key switches JWT signing to ML-DSA automatically.
 
-The signing key applies to every route. Before you switch, every application that verifies the `X-Pomerium-Jwt-Assertion` header must support ML-DSA, and every application behind Pomerium must accept a larger header.
+`signing_key` applies globally to every route. Before migrating, verify two constraints: every upstream that validates `X-Pomerium-Jwt-Assertion` must support ML-DSA, and every upstream behind Pomerium (including those that ignore the JWT) must accept the larger header.
 
-Pomerium Zero manages the signing key for you and does not support ML-DSA yet.
+Pomerium Zero manages signing keys automatically and does not support ML-DSA yet.
 
-### 1. Check what verifies the JWT
+### 1. Check verifier compatibility
 
-Find every application that verifies the header and look it up here. We tested these with an ML-DSA-44 key:
+Check every application that verifies `X-Pomerium-Jwt-Assertion` against the table below (tested with `ML-DSA-44`):
 
-| **Verifier** | **Verifies ML-DSA** | **Still accepts ES256 when both keys are published** |
+| **Verifier** | **Verifies ML-DSA** | **Accepts ES256 with ML-DSA in JWKS** |
 | :-- | :-- | :-- |
 | [Pomerium Go SDK](https://github.com/pomerium/sdk-go) v0.0.10 | Yes | Yes |
 | [Pomerium JavaScript SDK](https://github.com/pomerium/js-sdk) v1.2.0 | Yes, on Node.js 24.7 or later | Yes |
@@ -145,23 +145,23 @@ Find every application that verifies the header and look it up here. We tested t
 | jwcrypto 1.6.4 (Python) | Yes | Yes |
 | PyJWT 2.15.1 (Python) | No | Yes |
 | joserfc 1.8.0 (Python) | No | Yes |
-| jose4j 0.9.3 and 0.9.6 (Java). The Jenkins JWT Auth plugin uses 0.9.3. | No | Yes |
-| Envoy 1.38.9 `jwt_authn` filter, which Istio also uses | No | Yes |
+| jose4j 0.9.3, 0.9.6 (Java; used by Jenkins JWT Auth plugin) | No | Yes |
+| Envoy 1.38.9 `jwt_authn` filter (also used by Istio) | No | Yes |
 | Grafana 13.4.1 | No | Yes |
 
-For anything else, look for support for [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964) or your chosen ML-DSA algorithm, and test it first. If one of your applications can't verify ML-DSA, [use a P-384 key](#p-384) for now. That includes applications set up with our Grafana, Istio, and Jenkins guides.
+For verifiers not listed here, check for [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964) or ML-DSA support and test before migrating. If any verifying upstream cannot handle ML-DSA, [use a P-384 key](#p-384) for now instead. This includes deployments following our Grafana, Istio, and Jenkins guides.
 
 :::caution
 
-An application with **No** in the last column stops accepting your current JWTs as soon as the new key is published in step 4, before Pomerium signs anything with it. Upgrade it first.
+Older `go-jose` builds fail to parse an entire JWKS document if it contains an unrecognized key type. Any verifier marked **No** in the last column will reject existing `ES256` tokens as soon as you publish the ML-DSA key in step 4, before Pomerium starts signing with it. Upgrade those verifiers first.
 
 :::
 
-Pomerium Enterprise Console verifies the JWT too. Upgrade it to v0.35 or later first, or nobody can sign in to it after the switch. If you set the deprecated `signing_key` option in the Console's own configuration, remove it, because the Console then trusts only that key.
+Pomerium Enterprise Console also verifies `X-Pomerium-Jwt-Assertion`. Upgrade Console to v0.35 or later before switching, or all Console sign-ins will fail. If the Console configuration still sets the deprecated `signing_key` option, remove it; otherwise Console only trusts that static key instead of reading the JWKS endpoint.
 
 ### 2. Check header limits \{#header-size}
 
-ML-DSA signatures are large, and groups add to the size. These are the header sizes we measured:
+ML-DSA signatures are much larger than `ES256` signatures, and group claims add to the total. Measured `X-Pomerium-Jwt-Assertion` sizes:
 
 | **Algorithm** | **No groups** | **60 group IDs** |
 | :------------ | :------------ | :--------------- |
@@ -170,49 +170,49 @@ ML-DSA signatures are large, and groups add to the size. These are the header si
 | `ML-DSA-65`   | 4.8 KB        | 7.9 KB           |
 | `ML-DSA-87`   | 6.6 KB        | 9.7 KB           |
 
-By default, nginx, Apache HTTP Server, and Gunicorn accept about 8 KB for one header. Tomcat accepts 8 KB for all headers together, including cookies. An application that is over its limit answers with a `400` or `431` error. Raise the limit, or send fewer groups with the [JWT Groups Filter](/docs/reference/jwt-groups-filter) in Pomerium Enterprise.
+Default limits are roughly 8 KB per header on nginx, Apache HTTP Server, and Gunicorn, and 8 KB total across all headers (including cookies) on Tomcat. Upstreams that exceed their limit return HTTP `400` or `431`. Raise the upstream header limit or trim group claims with the [JWT Groups Filter](/docs/reference/jwt-groups-filter) in Pomerium Enterprise.
 
 ### 3. Generate the key
 
-Use OpenSSL 3.5 or later. This example uses ML-DSA-44 because it adds the least to the header. NIST recommends ML-DSA-65 as the default parameter set, and CNSA 2.0 requires ML-DSA-87.
+Generate an ML-DSA key with OpenSSL 3.5 or later. This example uses `ML-DSA-44` to minimize header size. NIST recommends `ML-DSA-65` as the default parameter set, and CNSA 2.0 requires `ML-DSA-87`.
 
 ```bash
 openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
 ```
 
-Keep the `seed-only` option. Without it, OpenSSL writes a format that Pomerium rejects. To convert an existing ML-DSA key:
+The `seed-only` output format is required; without it, OpenSSL writes an encoding that Pomerium rejects. To convert an existing ML-DSA key:
 
 ```bash
 openssl pkey -in key.pem -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
 ```
 
-### 4. Publish the new key next to the old one
+### 4. Publish the new key alongside the current key
 
-If you have never set a signing key, follow [If you have no signing key today](#no-signing-key) instead. The default Kubernetes installation does set one.
+If you have not configured an explicit signing key, follow [Migrating from a shared-secret-derived key](#no-signing-key) instead. The default Kubernetes installation configures one automatically.
 
-Save your current key as `current.pem`. If you keep it base64-encoded, decode it first with `base64 -d`. On Kubernetes, read it from the [bootstrap Secret](/docs/deploy/k8s/reference#spec), `pomerium/bootstrap` by default:
+Export your current PEM key to `current.pem` (decoding it with `base64 -d` if it is stored base64-encoded). On Kubernetes, read it from the [bootstrap Secret](/docs/deploy/k8s/reference#spec), `pomerium/bootstrap` by default:
 
 ```bash
 kubectl get secret -n pomerium bootstrap -o jsonpath='{.data.signing_key}' | base64 -d > current.pem
 ```
 
-Combine the two keys, with your current key first. Pomerium signs with the first key and publishes both:
+Concatenate both keys with the current key first. Pomerium signs with the first key in the PEM bundle and publishes all keys at the JWKS endpoint:
 
 ```bash
 (cat current.pem; echo; cat mldsa.pem) > signing-key.pem
 ```
 
-Then give `signing-key.pem` to Pomerium:
+Apply `signing-key.pem`:
 
 <Tabs>
 <TabItem value="file" label="signing_key_file">
 
-Replace the file that `signing_key_file` points to. Pomerium loads the change without a restart.
+Replace the file referenced by `signing_key_file`. Pomerium reloads the file without a restart.
 
 </TabItem>
 <TabItem value="value" label="signing_key">
 
-Set `signing_key` or `SIGNING_KEY` to the output of this command. Pomerium loads a config file change without a restart. If you use the environment variable, restart Pomerium.
+Set `signing_key` or `SIGNING_KEY` to the base64-encoded bundle. Config file changes reload without a restart; environment variable changes require a restart.
 
 ```bash
 base64 < signing-key.pem | tr -d '\n'
@@ -221,7 +221,7 @@ base64 < signing-key.pem | tr -d '\n'
 </TabItem>
 <TabItem value="k8s" label="Kubernetes">
 
-Update the bootstrap Secret. If you manage it with other tools, store the PEM text itself. Don't base64-encode it a second time.
+Patch the bootstrap Secret. If you manage the Secret with another tool, store the raw PEM text and do not base64-encode it a second time.
 
 ```bash
 kubectl patch secret -n pomerium bootstrap -p "{\"data\":{\"signing_key\":\"$(base64 < signing-key.pem | tr -d '\n')\"}}"
@@ -230,7 +230,7 @@ kubectl patch secret -n pomerium bootstrap -p "{\"data\":{\"signing_key\":\"$(ba
 </TabItem>
 </Tabs>
 
-Check that both keys are published:
+Verify that both keys appear in the JWKS endpoint:
 
 ```bash
 curl -s https://route.int.example.com/.well-known/pomerium/jwks.json | jq -r '.keys[].alg'
@@ -241,35 +241,37 @@ ES256
 ML-DSA-44
 ```
 
-### 5. Switch to the new key
+### 5. Switch signing to ML-DSA
 
-Wait until your applications have fetched the new key list. Pomerium lets them cache it for one minute, but some applications keep it longer.
+Wait for upstreams to refresh their cached JWKS. Pomerium sets a one-minute cache lifetime, though some clients cache longer.
 
-Then put the ML-DSA key first and give `signing-key.pem` to Pomerium again, the same way as in step 4:
+Reverse the key order so `mldsa.pem` is first, then apply `signing-key.pem` using the same method as step 4:
 
 ```bash
 (cat mldsa.pem; echo; cat current.pem) > signing-key.pem
 ```
 
-Sign in with the account that has the most groups, because it gets the largest header. Open the Console and your applications, including ones that don't verify the JWT, and look for sign-in, `400`, and `431` errors.
+Test by signing in with the account that belongs to the most groups, since it produces the largest header. Check Enterprise Console and every upstream, including upstreams that do not verify the JWT, watching for sign-in failures and HTTP `400` or `431` responses.
 
-To go back, put `current.pem` first again.
+To roll back, restore `current.pem` as the first key in the bundle and reapply.
 
 ### 6. Remove the old key
 
-After a few days without problems, give Pomerium `mldsa.pem` alone, so that nothing accepts signatures from the old key.
+After a few days without errors, configure Pomerium with `mldsa.pem` alone so the old key is removed from the JWKS endpoint.
 
-### If you have no signing key today \{#no-signing-key}
+### Migrating from a shared-secret-derived key \{#no-signing-key}
 
-Pomerium then signs with a key it derives from the shared secret. You can't export that key, so you can't publish it next to the new one, and the switch happens all at once. Plan a short maintenance window.
+If `signing_key` is unset, Pomerium derives a signing key from `shared_secret`. Because that derived key cannot be exported, you cannot publish it alongside the new ML-DSA key. Plan a brief maintenance window for a single-step cutover.
 
-Do steps 1 to 3, then give Pomerium `mldsa.pem` alone, in one of the ways shown in step 4. Applications that cached the old key list reject requests until they fetch it again, usually within a minute. Then check your applications as in step 5.
+Complete steps 1 through 3, then apply `mldsa.pem` directly using one of the configuration methods in step 4. Upstreams with a cached JWKS will reject requests until they refresh it, typically within a minute. Verify your applications as described in step 5.
 
-To go back, remove the setting.
+To roll back, remove `signing_key` (or `signing_key_file`).
 
-### If an application can't verify ML-DSA yet \{#p-384}
+### Using a P-384 key when upstreams lack ML-DSA support \{#p-384}
 
-A P-384 key doesn't protect you from a quantum computer, but NIST accepts it for longer than the default P-256 key, and the header stays small. Every verifier in step 1 accepts it. It needs Pomerium v0.35 or later: older versions can't sign with it and send no identity header. Generate the key, then follow steps 4 to 6 with `p384.pem` instead of `mldsa.pem`:
+A P-384 (`ES384`) key does not resist quantum attacks, but NIST accepts it longer than the default P-256 key, headers remain small, and every verifier in step 1 supports it. P-384 signing requires Pomerium v0.35 or later; older versions cannot sign with it and omit the identity header.
+
+Generate the key, then follow steps 4 through 6 using `p384.pem` instead of `mldsa.pem`:
 
 ```bash
 openssl ecparam -name secp384r1 -genkey -noout -out p384.pem
