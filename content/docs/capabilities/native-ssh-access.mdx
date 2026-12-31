@@ -141,7 +141,11 @@ Add a post-quantum host key next to the others. Clients that don't support it ke
 ssh-keygen -N "" -t mldsa44-ed25519 -f pomerium_ssh_host_mldsa44_ed25519_key
 ```
 
-Then add the file to `ssh_host_key_files`.
+Then add the file to `ssh_host_key_files`. OpenSSH clients still choose the Ed25519 host key when both are available. To use the post-quantum key, set this in the client's `ssh_config`:
+
+```
+HostKeyAlgorithms ^ssh-mldsa44-ed25519
+```
 
 Pomerium has only one User CA key, and every SSH server behind it must be able to verify that key. Use a post-quantum User CA key only when all of those servers run OpenSSH 10.6 or later:
 
