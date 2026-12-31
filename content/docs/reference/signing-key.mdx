@@ -190,6 +190,8 @@ openssl pkey -in key.pem -provparam ml-dsa.output_formats=seed-only -out mldsa.p
 
 If you have not configured an explicit signing key, follow [Migrating from a shared-secret-derived key](#no-signing-key) instead. The default Kubernetes installation configures one automatically.
 
+Run `umask 077` first so that only your user can read the key files you create.
+
 Export your current PEM key to `current.pem` (decoding it with `base64 -d` if it is stored base64-encoded). On Kubernetes, read it from the [bootstrap Secret](/docs/deploy/k8s/reference#spec), `pomerium/bootstrap` by default:
 
 ```bash
@@ -224,7 +226,8 @@ base64 < signing-key.pem | tr -d '\n'
 Patch the bootstrap Secret. If you manage the Secret with another tool, store the raw PEM text and do not base64-encode it a second time.
 
 ```bash
-kubectl patch secret -n pomerium bootstrap -p "{\"data\":{\"signing_key\":\"$(base64 < signing-key.pem | tr -d '\n')\"}}"
+printf '{"data":{"signing_key":"%s"}}' "$(base64 < signing-key.pem | tr -d '\n')" |
+  kubectl patch secret -n pomerium bootstrap --patch-file /dev/stdin
 ```
 
 </TabItem>
@@ -253,7 +256,7 @@ Reverse the key order so `mldsa.pem` is first, then apply `signing-key.pem` usin
 
 Test by signing in with the account that belongs to the most groups, since it produces the largest header. Check Enterprise Console and every upstream, including upstreams that do not verify the JWT, watching for sign-in failures and HTTP `400` or `431` responses.
 
-To roll back, restore `current.pem` as the first key in the bundle and reapply.
+To roll back, restore `current.pem` as the first key in the bundle and reapply. If a verifier rejects the JWKS itself, apply `current.pem` alone, because the bundle still publishes the ML-DSA key.
 
 ### 6. Remove the old key
 
@@ -271,7 +274,7 @@ To roll back, remove `signing_key` (or `signing_key_file`).
 
 A P-384 (`ES384`) key does not resist quantum attacks, but NIST accepts it longer than the default P-256 key, headers remain small, and every verifier in step 1 supports it. P-384 signing requires Pomerium v0.35 or later; older versions cannot sign with it and omit the identity header.
 
-Generate the key, then follow steps 4 through 6 using `p384.pem` instead of `mldsa.pem`:
+Generate the key, then follow steps 4 through 6. Use `p384.pem` wherever they, or the shared-secret migration above, say `mldsa.pem`:
 
 ```bash
 openssl ecparam -name secp384r1 -genkey -noout -out p384.pem
