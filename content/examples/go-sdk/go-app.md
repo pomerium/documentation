@@ -9,19 +9,18 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"time"
 
-	"github.com/go-jose/go-jose/v3/jwt"
+	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/pomerium/sdk-go"
 )
 
 func main() {
 	verifier, err := sdk.New(&sdk.Options{
+		// Replace the following with the domain for your service:
+		JWKSEndpoint: "https://sdk-example.localhost.pomerium.io/.well-known/pomerium/jwks.json",
 		Expected: &jwt.Expected{
-			// Replace the following with the domain for your service:
-			Issuer: "sdk-example.localhost.pomerium.io",
-			Audience: jwt.Audience([]string{
-				"sdk-example.localhost.pomerium.io"}),
+			Issuer:      "sdk-example.localhost.pomerium.io",
+			AnyAudience: jwt.Audience{"sdk-example.localhost.pomerium.io"},
 		},
 	})
 	if err != nil {

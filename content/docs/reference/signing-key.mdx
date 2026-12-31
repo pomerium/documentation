@@ -1,5 +1,5 @@
 ---
-# cSpell:ignore ecparam genkey noout QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4 ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY
+# cSpell:ignore ecparam genkey noout QCN7adG2AmIK3UdHJvVJkldsUc6XeBRz83Z4rXX8Va4 ary66nrvA55TpaiWADq8b3O1CYIbvjqIHpXCY genpkey provparam pkey MLDSA CNSA Gunicorn jwcrypto joserfc authn
 
 id: signing-key
 title: Signing Key
@@ -8,6 +8,8 @@ description: |
 keywords:
   - reference
   - Signing Key
+  - post-quantum
+  - ML-DSA
 pagination_prev: null
 pagination_next: null
 toc_max_heading_level: 2
@@ -21,6 +23,15 @@ import Tabs from '@theme/Tabs';
 **Signing Key** is one or more PEM-encoded private keys used to sign a user's attestation JWT, which can be consumed by upstream applications to pass along identifying user information like username, ID, and groups. See [Continuous Identity Verification](/docs/capabilities/getting-users-identity) for more information on this topic.
 
 If the signing key is not configured explicitly, a signing key will be derived from the [shared secret](/docs/reference/shared-secret).
+
+Pomerium picks the signing algorithm from the type of the key. There is no separate algorithm setting.
+
+| **Key type** | **JWT `alg`** | **Available in** |
+| :-- | :-- | :-- |
+| EC P-256 (the default) | `ES256` | All versions |
+| RSA | `RS256` | All versions |
+| EC P-384 | `ES384` | v0.35 and later |
+| [ML-DSA](#post-quantum) (post-quantum) | `ML-DSA-44`, `ML-DSA-65`, or `ML-DSA-87` | v0.35 and later |
 
 ## How to configure
 
@@ -109,3 +120,114 @@ To implement key rotation, follow a 3-step process:
 3. Remove the old key from the list.
 
 With sufficient time between the steps, this process should be resilient to caching of the JWKS endpoint by applications.
+
+## Sign with a post-quantum key \{#post-quantum}
+
+A large enough quantum computer could forge ES256, ES384, and RS256 signatures. ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) is a signature algorithm designed to resist that. To use it, give Pomerium an ML-DSA signing key.
+
+The signing key applies to every route, so every application that verifies the Pomerium JWT must support ML-DSA before you switch. Applications that ignore the JWT only need to accept a larger header.
+
+Use ML-DSA-44 unless a policy requires something else. CNSA 2.0 requires ML-DSA-87.
+
+Pomerium Zero manages the signing key for you and does not support ML-DSA yet.
+
+### 1. Check your applications
+
+These are the results of our tests with an ML-DSA-44 key:
+
+| **Verifier** | **Verifies ML-DSA** | **Version tested** |
+| :-- | :-- | :-- |
+| [Pomerium Go SDK](https://github.com/pomerium/sdk-go) | Yes, from v0.0.10 | v0.0.10 |
+| [Pomerium JavaScript SDK](https://github.com/pomerium/js-sdk) | Yes, on Node.js 24.7 and later | v1.2.0 on Node.js 24.21 |
+| go-jose | Yes, from v4.1.8 when built with Go 1.27 or later | v4.1.9 |
+| jwcrypto (Python) | Yes | 1.6.4 |
+| PyJWT (Python) | No | 2.15.1 |
+| joserfc (Python) | No | 1.8.0 |
+| Envoy `jwt_authn` filter | No | 1.38.9 |
+| Grafana | No | 13.4.1 |
+
+For anything else, look for support for the `ML-DSA-44` algorithm or [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964). If one of your applications can't verify ML-DSA, keep your current key.
+
+Pomerium Enterprise Console also verifies the JWT. Upgrade it to v0.35 or later first.
+
+### 2. Generate the key
+
+Use OpenSSL 3.5 or later:
+
+```bash
+openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
+```
+
+Keep the `seed-only` option. Without it, OpenSSL writes a format that Pomerium rejects. If you already have a key in that format, convert it:
+
+```bash
+openssl pkey -in key.pem -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
+```
+
+### 3. Publish the new key
+
+Add the new key **after** your current key. Pomerium keeps signing with the first key and publishes both:
+
+```bash
+cat current.pem mldsa.pem > signing-key.pem
+```
+
+```yaml
+signing_key_file: /run/secrets/signing-key.pem
+```
+
+Pomerium picks up changes to this file without a restart. If you use `signing_key` or a Kubernetes Secret instead, set it to the combined file, base64-encoded.
+
+Check that both keys are published:
+
+```bash
+curl -s https://route.int.example.com/.well-known/pomerium/jwks.json | jq -r '.keys[].alg'
+```
+
+```text
+ES256
+ML-DSA-44
+```
+
+:::caution
+
+Some older libraries reject the whole key set when it contains a key type they don't know, so they stop verifying your current JWTs at this step. This includes go-jose v3 and go-jose v4 before v4.1.8. If an application breaks, remove the new key and upgrade that application first.
+
+:::
+
+If you never set a signing key, Pomerium derives one from the shared secret, and you can't publish that key next to the new one. Skip to step 4 and use `mldsa.pem` alone. Applications that cache the old key set reject requests until they fetch the new one, so plan a short maintenance window.
+
+### 4. Switch to the new key
+
+Wait for your applications to refresh their cached keys, then put the ML-DSA key first:
+
+```bash
+cat mldsa.pem current.pem > signing-key.pem
+```
+
+Open an application and check that it still recognizes you. The `alg` field in the header of the `X-Pomerium-Jwt-Assertion` JWT is now `ML-DSA-44`.
+
+To go back, put the old key first again.
+
+### 5. Remove the old key
+
+When every application works, remove the old key so that nothing accepts its signatures:
+
+```bash
+cp mldsa.pem signing-key.pem
+```
+
+### Header size \{#header-size}
+
+ML-DSA signatures are large. These are typical sizes of the `X-Pomerium-Jwt-Assertion` header for a user with no groups:
+
+| **Algorithm** | **Header size** |
+| :------------ | :-------------- |
+| `ES256`       | 0.5 KB          |
+| `ML-DSA-44`   | 3.6 KB          |
+| `ML-DSA-65`   | 4.8 KB          |
+| `ML-DSA-87`   | 6.6 KB          |
+
+Groups add to this. With 60 group IDs, the ML-DSA-44 header is about 6.7 KB and the ML-DSA-87 header is about 9.7 KB.
+
+By default, nginx, Apache HTTP Server, and Gunicorn accept about 8 KB for each header, and Tomcat accepts 8 KB for all headers together, including cookies. If an application returns a `400` or `431` error after you switch, raise its header limit or send fewer groups. In Pomerium Enterprise, use the [JWT Groups Filter](/docs/reference/jwt-groups-filter).
