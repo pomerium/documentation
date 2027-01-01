@@ -42,19 +42,19 @@ Run the command for the key type you want:
 
 ```bash
 # P-256 (ES256), all versions
-openssl ecparam -name prime256v1 -genkey -noout -out signing-key.pem
+openssl ecparam -name prime256v1 -genkey -noout -out p256.pem
 
 # RSA (RS256), all versions
-openssl genrsa -out signing-key.pem 3072
+openssl genrsa -out rsa.pem 3072
 
 # P-384 (ES384), Pomerium v0.35 or later
-openssl ecparam -name secp384r1 -genkey -noout -out signing-key.pem
+openssl ecparam -name secp384r1 -genkey -noout -out p384.pem
 
 # P-521 (ES512), Pomerium v0.35 or later
-openssl ecparam -name secp521r1 -genkey -noout -out signing-key.pem
+openssl ecparam -name secp521r1 -genkey -noout -out p521.pem
 
 # ML-DSA-44, Pomerium v0.35 or later and OpenSSL 3.5 or later
-openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-only -out signing-key.pem
+openssl genpkey -algorithm ML-DSA-44 -provparam ml-dsa.output_formats=seed-only -out mldsa.pem
 ```
 
 :::caution
@@ -151,7 +151,7 @@ To implement key rotation, follow a 3-step process:
 2. Swap the order of the keys in the PEM data so that the new key is first and will be used for all subsequent signing.
 3. Remove the old key from the list.
 
-With sufficient time between the steps, this process should be resilient to caching of the JWKS endpoint by applications. For the commands, see [steps 4 through 6](#publish-both-keys) of the ML-DSA migration, which work for any key type.
+With sufficient time between the steps, this process should be resilient to caching of the JWKS endpoint by applications. For the commands, see [steps 4 through 6](#publish-both-keys) of the ML-DSA migration. They work for any key type: use your new key file wherever they say `mldsa.pem`.
 
 ## Post-quantum signing keys (ML-DSA) \{#post-quantum}
 
