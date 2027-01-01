@@ -123,9 +123,13 @@ For downstream TLS (connections from the user's client to Pomerium):
   - ECDHE-RSA-AES128-GCM-SHA256
   - ECDHE-ECDSA-CHACHA20-POLY1305
   - ECDHE-RSA-CHACHA20-POLY1305
-- The following elliptic curves are offered, in this order:
+- The following key exchange groups are offered, in this order. The first two are post-quantum and require TLS 1.3:
+  - X25519MLKEM768
+  - MLKEM1024
   - X25519
   - NIST P-256
+  - NIST P-384
+  - NIST P-521
 
 #### Upstream TLS
 
@@ -147,11 +151,13 @@ For upstream TLS (connections from Pomerium to the application or service):
   - ECDHE-RSA-AES256-SHA
   - AES256-GCM-SHA384
   - AES256-SHA
-- The following elliptic curves are supported:
-  - X25519
-  - NIST P-256
+- The following key exchange groups are offered, in this order. The first two are post-quantum and require TLS 1.3. TLS 1.3 servers that support only X25519 or P-256 need one extra round trip for each new connection:
+  - X25519MLKEM768
+  - MLKEM1024
   - NIST P-384
   - NIST P-521
+  - X25519
+  - NIST P-256
 - [HTTP Strict Transport Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security) (HSTS) with a long duration is used by default
 - [Mutually authenticated](https://en.wikipedia.org/wiki/Mutual_authentication) TLS is used when client side certificates are provided
 
