@@ -31,6 +31,22 @@ This page contains the list of deprecations and important or breaking changes fo
 
 Pomerium now rejects any request whose URL path contains a semicolon, either literal (`;`) or percent-encoded (`%3B`), with a `400 Bad Request` response. Semicolons in the query string are still allowed. If an upstream service needs semicolons in the path, set [`reject_path_semicolons`](/docs/reference/path-normalization#reject-path-semicolons) to `false` before upgrading.
 
+### 0.35.0
+
+#### Replace wildcard hostnames on MCP routes before you upgrade
+
+Pomerium now rejects an [MCP](/docs/capabilities/mcp) route whose `from` URL contains a wildcard, such as `https://*.example.com`. Give each MCP route its own hostname before you upgrade.
+
+If a saved route still has a wildcard after the upgrade, Pomerium Core does not load any of the routes saved in Enterprise Console, and Console does not start. To recover, start Console with `VALIDATION_MODE=disabled`, correct the route, and then remove that setting.
+
+#### Service workers are blocked by default
+
+Pomerium now returns `403` when a browser requests a service worker script from an upstream application. If an application that you trust needs service workers, such as a progressive web app, turn on [Allow Service Workers](/docs/reference/routes/allow-service-workers) for its route.
+
+#### New signing key types
+
+[`signing_key`](/docs/reference/signing-key) now accepts P-384, P-521, and post-quantum ML-DSA keys. Existing keys and the default key do not change. Finish upgrading Pomerium and Enterprise Console to v0.35 before you switch to one of them.
+
 ### 0.34.3
 
 #### Upgrade proxy services before authorize services
