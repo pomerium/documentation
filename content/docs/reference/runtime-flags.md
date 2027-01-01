@@ -20,7 +20,7 @@ toc_max_heading_level: 2
 
 Starting in v0.26, Pomerium has a new **Runtime Flags** setting. These flags are intended to allow users to temporarily opt out of certain changes to the default Pomerium behavior, or to opt in to experimental changes in behavior.
 
-If you find that you need to change one of these settings, please let us know by posting on the [Discuss](https://discuss.pomerium.com/) forum.
+If you find that you need to change one of these settings, please let us know by posting in [GitHub Discussions](https://github.com/pomerium/pomerium/discussions).
 
 ## How to configure
 
