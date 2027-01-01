@@ -33,19 +33,19 @@ Pomerium now rejects any request whose URL path contains a semicolon, either lit
 
 ### 0.35.0
 
-#### Replace wildcard hostnames on MCP routes before you upgrade
+#### MCP routes cannot use wildcard hostnames
 
-Pomerium now rejects an [MCP](/docs/capabilities/mcp) route whose `from` URL contains a wildcard, such as `https://*.example.com`. Give each MCP route its own hostname before you upgrade.
+Pomerium now rejects any [MCP](/docs/capabilities/mcp) route whose `from` URL has a wildcard hostname, such as `https://*.example.com`. Give each MCP route an explicit hostname before upgrading.
 
-If a saved route still has a wildcard after the upgrade, Pomerium Core does not load any of the routes saved in Enterprise Console, and Console does not start. To recover, start Console with `VALIDATION_MODE=disabled`, correct the route, and then remove that setting.
+If Enterprise Console still has a saved wildcard MCP route after the upgrade, Pomerium Core loads none of the routes saved in Console and Console does not start. To recover, start Console with `VALIDATION_MODE=disabled`, fix the route, and remove that setting.
 
 #### Service workers are blocked by default
 
-Pomerium now returns `403` when a browser requests a service worker script from an upstream application. If an application that you trust needs service workers, such as a progressive web app, turn on [Allow Service Workers](/docs/reference/routes/allow-service-workers) for its route.
+Pomerium now blocks browser requests for upstream service worker scripts with a 403 response. If a trusted application needs service workers, such as a progressive web app, enable [Allow Service Workers](/docs/reference/routes/allow-service-workers) on its route.
 
 #### New signing key types
 
-[`signing_key`](/docs/reference/signing-key) now accepts P-384, P-521, and post-quantum ML-DSA keys. Existing keys and the default key do not change. Finish upgrading Pomerium and Enterprise Console to v0.35 before you switch to one of them.
+[`signing_key`](/docs/reference/signing-key) now accepts P-384, P-521, and post-quantum ML-DSA keys. Existing keys and the default key do not change. Upgrade both Pomerium Core and Enterprise Console to v0.35 before switching to one of the new key types.
 
 ### 0.34.3
 

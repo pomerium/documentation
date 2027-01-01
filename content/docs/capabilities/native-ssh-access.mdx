@@ -147,7 +147,7 @@ Then add the file to `ssh_host_key_files`. OpenSSH clients still choose the Ed25
 HostKeyAlgorithms ^ssh-mldsa44-ed25519
 ```
 
-Pomerium has only one User CA key, and every SSH server behind it must be able to verify that key. Use a post-quantum User CA key only when all of those servers run OpenSSH 10.6 or later:
+Pomerium has only one User CA key, and every SSH server behind it must be able to verify that key. Use a post-quantum User CA key only when all of those servers run OpenSSH 10.6p2 or later, because 10.6p1 does not accept it by default:
 
 ```bash
 ssh-keygen -N "" -t mldsa44-ed25519 -f pomerium_user_ca_key -C "Pomerium User CA"
